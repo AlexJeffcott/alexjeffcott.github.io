@@ -1,6 +1,7 @@
 import { render } from 'preact-render-to-string';
 import { renderFeed } from './feed.ts';
 import { publishedPosts } from './content.ts';
+import { SPECULATION_RULES, scriptJson } from './speculation.ts';
 import { strings } from './strings/en-GB.ts';
 import type { CurrentPage, Direction, LayoutProps, Page, Post, PostItem } from './types.ts';
 import { HomePage } from './views/HomePage.tsx';
@@ -24,6 +25,7 @@ function layoutFor(direction: Direction, current: CurrentPage, pageTitle: string
         : `${pageTitle}${strings.titleSeparator}${strings.siteName}`,
     stylesheetHref: '/style.css',
     scriptHref: '/elements.js',
+    speculationRules: scriptJson(SPECULATION_RULES),
     feedHref: '/feed.xml',
     feedTitle: strings.feedTitle,
     skipLabel: strings.skipToContent,

@@ -32,6 +32,7 @@ export class Visitor {
   scheme: Scheme | undefined;
   response: Response | null = null;
   clipboard: 'accepting' | 'refusing' | undefined;
+  speculativePurpose: string | undefined;
   private posts: Post[] | undefined;
   private readonly extraContexts: BrowserContext[] = [];
 
@@ -118,6 +119,32 @@ export class Visitor {
 
   async openPage(pageName: string): Promise<void> {
     await this.open(await this.pathOf(pageName));
+  }
+
+  async pointAtThenOpen(title: string): Promise<void> {
+    const link = this.page.getByRole('main').getByRole('link', { name: title });
+    const path = await link.getAttribute('href');
+    const early = this.page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === path &&
+        (response.request().headers()['sec-purpose'] ?? '').includes('prefetch'),
+      { timeout: 5_000 },
+    );
+    await link.hover();
+    const response = await early;
+    await response.finished();
+    this.speculativePurpose = response.request().headers()['sec-purpose'];
+    await link.click();
+  }
+
+  async deliveredEarly(): Promise<boolean> {
+    return this.page.evaluate(() => {
+      const [entry] = performance.getEntriesByType('navigation') as (PerformanceNavigationTiming & {
+        activationStart: number;
+      })[];
+      if (entry === undefined) return false;
+      return entry.activationStart > 0 || entry.deliveryType === 'navigational-prefetch';
+    });
   }
 
   async pressTab(): Promise<void> {

@@ -49,6 +49,15 @@ When('they open {string} in the site navigation', async ({ visitor }, name: stri
   await visitor.page.getByRole('navigation').getByRole('link', { name, exact: true }).click();
 });
 
+When('they point at the post {string} and then open it', async ({ visitor }, title: string) => {
+  await visitor.pointAtThenOpen(title);
+});
+
+Then('the page was loaded before they clicked', async ({ visitor }) => {
+  expect(visitor.speculativePurpose).toContain('prerender');
+  expect(await visitor.deliveredEarly()).toBe(true);
+});
+
 Then('they see the heading {string}', async ({ visitor }, name: string) => {
   await expect(visitor.page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
 });
