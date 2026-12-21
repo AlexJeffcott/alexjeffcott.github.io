@@ -4,11 +4,14 @@ import {
   checkFeed,
   checkHeading,
   checkHome,
+  checkIcon,
+  checkManifest,
   checkNotFound,
   checkScript,
   checkStylesheet,
   decode,
   heading,
+  pngSize,
   postLinks,
   type Fetched,
   type HomeFacts,
@@ -25,8 +28,9 @@ const html = (body: string, status = 200, contentType = 'text/html; charset=utf-
   contentType,
   body,
 });
-const home = (links: string, root = '<html lang="it-IT" dir="ltr">') =>
-  html(`<!DOCTYPE html>${root}<body><h1>x</h1>${links}</body></html>`);
+const MANIFEST_LINK = '<link rel="manifest" href="/manifest.webmanifest"/>';
+const home = (links: string, root = '<html lang="it-IT" dir="ltr">', head = MANIFEST_LINK) =>
+  html(`<!DOCTYPE html>${root}<head>${head}</head><body><h1>x</h1>${links}</body></html>`);
 const link = (l: Link) =>
   `<a href="${l.href}" hreflang="en-GB" lang="en-GB">${l.title.replace('&', '&amp;')}</a>`;
 
@@ -59,6 +63,34 @@ test('home fails on wrong order, a missing post, an extra post, status, type and
   expect(
     checkHome(home(link(newer) + link(older), '<html lang="it-IT" dir="rtl">'), facts).ok,
   ).toBe(false);
+});
+
+test('home fails without the manifest link', () => {
+  expect(checkHome(home(link(newer) + link(older), undefined, ''), facts).ok).toBe(false);
+});
+
+test('the manifest must be JSON of the manifest type and equal the built one', () => {
+  const expected = { id: '/', name: 'A', name_localized: undefined, icons: [{ src: '/i.png' }] };
+  const body = JSON.stringify({ id: '/', name: 'A', icons: [{ src: '/i.png' }] });
+  const type = 'application/manifest+json; charset=utf-8';
+  expect(checkManifest(html(body, 200, type), expected).ok).toBe(true);
+  expect(checkManifest(html(body, 200, 'application/octet-stream'), expected).ok).toBe(false);
+  expect(checkManifest(html(body, 404, type), expected).ok).toBe(false);
+  expect(checkManifest(html('{', 200, type), expected).ok).toBe(false);
+  expect(checkManifest(html(body, 200, type), { ...expected, name: 'B' }).ok).toBe(false);
+});
+
+test('an icon must be a PNG of its stated size', async () => {
+  const bytes = new Uint8Array(
+    await Bun.file(new URL('../public/icons/icon-192.png', import.meta.url)).arrayBuffer(),
+  );
+  expect(pngSize(bytes)).toBe('192x192');
+  expect(pngSize(new Uint8Array(30))).toBeUndefined();
+  const png = { status: 200, contentType: 'image/png', bytes };
+  expect(checkIcon('/i.png', png, '192x192').ok).toBe(true);
+  expect(checkIcon('/i.png', png, '512x512').ok).toBe(false);
+  expect(checkIcon('/i.png', { ...png, contentType: 'text/html' }, '192x192').ok).toBe(false);
+  expect(checkIcon('/i.png', { ...png, status: 404 }, '192x192').ok).toBe(false);
 });
 
 test('a page check compares the h1', () => {
@@ -101,4 +133,5 @@ test('script passes on a javascript content type and fails otherwise', () => {
   expect(checkScript(html('', 200, 'application/javascript')).ok).toBe(true);
   expect(checkScript(html('', 200, 'text/html')).ok).toBe(false);
   expect(checkScript(html('', 404, 'text/javascript')).ok).toBe(false);
+  expect(checkScript(html('', 200, 'text/javascript'), '/sw.js').name).toBe('/sw.js');
 });

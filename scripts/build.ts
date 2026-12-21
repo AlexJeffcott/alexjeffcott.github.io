@@ -1,7 +1,7 @@
 import { mkdir, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { bundleElements } from '../src/bundle.ts';
+import { bundleElements, bundleWorker } from '../src/bundle.ts';
 import { loadContent } from '../src/content.ts';
 import { buildSite } from '../src/site.tsx';
 
@@ -13,13 +13,19 @@ const { values } = parseArgs({
 });
 
 const out = values.out;
+const publicDir = join(import.meta.dir, '../public');
 const files = buildSite(await loadContent(values.content));
 
-await rm(out, { recursive: true, force: true });
-for (const [path, content] of files) {
+async function write(path: string, content: string | Blob): Promise<void> {
   const target = join(out, path);
   await mkdir(dirname(target), { recursive: true });
   await Bun.write(target, content);
 }
-await Bun.write(join(out, 'style.css'), Bun.file(join(import.meta.dir, '../public/style.css')));
-await Bun.write(join(out, 'elements.js'), await bundleElements());
+
+await rm(out, { recursive: true, force: true });
+for (const [path, content] of files) await write(path, content);
+for await (const path of new Bun.Glob('**/*').scan({ cwd: publicDir })) {
+  await write(path, Bun.file(join(publicDir, path)));
+}
+await write('elements.js', await bundleElements());
+await write('sw.js', await bundleWorker());

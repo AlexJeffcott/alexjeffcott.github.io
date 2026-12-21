@@ -56,6 +56,8 @@ test('content types follow the file extension', async () => {
   expect(contentType('style.css')).toBe('text/css; charset=utf-8');
   expect(contentType('elements.js')).toBe('text/javascript; charset=utf-8');
   expect(contentType('feed.xml')).toBe('application/xml; charset=utf-8');
+  expect(contentType('manifest.webmanifest')).toBe('application/manifest+json; charset=utf-8');
+  expect(contentType('icons/icon-192.png')).toBe('image/png');
   expect((await fetchSite('/feed.xml')).headers.get('content-type')).toBe(
     'application/xml; charset=utf-8',
   );

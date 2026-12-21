@@ -19,6 +19,19 @@ export function Layout(props: LayoutProps & { children: ComponentChildren }) {
         )}
         <link rel="stylesheet" href={props.stylesheetHref} />
         <script type="module" src={props.scriptHref}></script>
+        <link rel="manifest" href={props.manifestHref} />
+        <meta
+          name="theme-color"
+          content={props.themeColours.light}
+          media="(prefers-color-scheme: light)"
+        />
+        <meta
+          name="theme-color"
+          content={props.themeColours.dark}
+          media="(prefers-color-scheme: dark)"
+        />
+        <link rel="icon" href={props.icon.href} sizes={props.icon.sizes} type={props.icon.type} />
+        <link rel="apple-touch-icon" href={props.touchIconHref} />
         <link
           rel="alternate"
           type="application/atom+xml"

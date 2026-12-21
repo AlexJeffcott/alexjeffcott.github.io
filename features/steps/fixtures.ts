@@ -12,10 +12,12 @@ import { test as base, createBdd } from 'playwright-bdd';
 import { describeViolation, WCAG_22_AA } from '../../src/accessibility.ts';
 import { loadContent } from '../../src/content.ts';
 import { planSite } from '../../src/plan.ts';
+import { handler } from '../../src/serve.ts';
 import type { Content, Direction, LanguagePlan, SitePlan } from '../../src/types.ts';
 import { PORT } from './ports.ts';
 
 export const FIXTURE_CONTENT = 'features/fixtures/content';
+export const TEST_SITE = '.test-site';
 const READABILITY = 'node_modules/@mozilla/readability';
 
 export type Scheme = 'light' | 'dark';
@@ -37,6 +39,12 @@ export const localeNamed = (name: string): string => {
   return locale;
 };
 
+export type AppIcon = { src: string; sizes: string; type: string; purpose: string };
+
+export type AppManifest = Record<string, unknown> & { icons: AppIcon[] };
+
+type OwnServer = { server: ReturnType<typeof Bun.serve>; rewrites: Map<string, [string, string]> };
+
 export type ReaderView = {
   offered: boolean;
   title: string | null;
@@ -57,6 +65,8 @@ export class Visitor {
   response: Response | null = null;
   clipboard: 'accepting' | 'refusing' | undefined;
   speculativePurpose: string | undefined;
+  opened: boolean | undefined;
+  private ownServer: OwnServer | undefined;
   private site: { content: Content; plan: SitePlan } | undefined;
   private reader: { url: string; view: ReaderView } | undefined;
   private readonly extraContexts: BrowserContext[] = [];
@@ -76,6 +86,98 @@ export class Visitor {
   async close(): Promise<void> {
     for (const context of this.extraContexts) await context.close();
     this.extraContexts.length = 0;
+    await this.ownServer?.server.stop(true);
+  }
+
+  goOnline(): void {
+    const rewrites = new Map<string, [string, string]>();
+    const serve = handler(TEST_SITE);
+    const server = Bun.serve({
+      hostname: '127.0.0.1',
+      port: 0,
+      fetch: async (request) => {
+        const response = await serve(request);
+        const headers = new Headers(response.headers);
+        headers.set('cache-control', 'no-cache');
+        const rewrite = rewrites.get(new URL(request.url).pathname);
+        const body =
+          rewrite === undefined
+            ? response.body
+            : (await response.text()).replace(rewrite[0], rewrite[1]);
+        return new Response(body, { status: response.status, headers });
+      },
+    });
+    this.ownServer = { server, rewrites };
+  }
+
+  async loseConnection(): Promise<void> {
+    if (this.ownServer === undefined)
+      throw new Error('The visitor is not on a server they can lose');
+    await this.ownServer.server.stop(true);
+  }
+
+  changeHeading(path: string, from: string, to: string): void {
+    if (this.ownServer === undefined)
+      throw new Error('The visitor is not on a server we can change');
+    this.ownServer.rewrites.set(path, [`>${from}</h1>`, `>${to}</h1>`]);
+  }
+
+  async waitUntilKept(): Promise<void> {
+    const kept = () =>
+      this.page.evaluate(async () => {
+        const page = new URL(location.href);
+        page.hash = '';
+        const sheet = document.querySelector<HTMLLinkElement>('link[rel="stylesheet"]');
+        const urls = [page.href, sheet?.href ?? ''];
+        const responses = await Promise.all(urls.map((url) => caches.match(url)));
+        return responses.every((response) => response !== undefined);
+      });
+    await expect.poll(kept, { timeout: 10_000, intervals: [100] }).toBe(true);
+  }
+
+  async tryOpen(path: string): Promise<void> {
+    await this.page.goto('about:blank');
+    try {
+      await this.open(path);
+      this.opened = true;
+    } catch {
+      this.opened = false;
+    }
+  }
+
+  async showsSitePage(): Promise<boolean> {
+    return this.opened === true && (await this.page.locator('main#content').count()) === 1;
+  }
+
+  async hasStyles(): Promise<boolean> {
+    return this.page.evaluate(() => {
+      const link = document.querySelector<HTMLLinkElement>('link[rel="stylesheet"]');
+      return (link?.sheet?.cssRules.length ?? 0) > 0;
+    });
+  }
+
+  async appManifest(): Promise<AppManifest> {
+    const href = await this.page.locator('head link[rel="manifest"]').getAttribute('href');
+    if (href === null) throw new Error('The page names no app manifest');
+    const response = await this.page.request.get(new URL(href, this.page.url()).href);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/manifest+json');
+    return (await response.json()) as AppManifest;
+  }
+
+  async iconSizes(sources: string[]): Promise<string[]> {
+    return this.page.evaluate(
+      (urls) =>
+        Promise.all(
+          urls.map(async (url) => {
+            const image = new Image();
+            image.src = url;
+            await image.decode();
+            return `${image.naturalWidth}x${image.naturalHeight}`;
+          }),
+        ),
+      sources,
+    );
   }
 
   async sampleText(path: string): Promise<string> {
@@ -114,7 +216,7 @@ export class Visitor {
   }
 
   get baseUrl(): string {
-    return `http://127.0.0.1:${PORT}`;
+    return this.ownServer?.server.url.origin ?? `http://127.0.0.1:${PORT}`;
   }
 
   async fixtureSite(): Promise<{ content: Content; plan: SitePlan }> {

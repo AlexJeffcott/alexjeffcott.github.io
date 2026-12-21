@@ -1,6 +1,8 @@
 import { render } from 'preact-render-to-string';
 import { absolute, renderFeed } from './feed.ts';
+import { FAVICON, MANIFEST_PATH, renderManifest, TOUCH_ICON } from './manifest.ts';
 import { planSite } from './plan.ts';
+import { THEME_COLOURS } from './theme.ts';
 import type {
   Alternate,
   Content,
@@ -65,6 +67,10 @@ function layoutFor(plan: SitePlan, page: LanguagePlan, facts: PageFacts): Layout
     publishedTime: facts.publishedTime,
     stylesheetHref: '/style.css',
     scriptHref: '/elements.js',
+    manifestHref: MANIFEST_PATH,
+    themeColours: THEME_COLOURS,
+    icon: FAVICON,
+    touchIconHref: TOUCH_ICON.href,
     feedHref: page.feed,
     feedTitle: strings.feedTitle,
     alternates: facts.alternates,
@@ -246,6 +252,7 @@ export function buildSite(content: Content): Site {
       ),
     ),
   );
+  files.set(MANIFEST_PATH.slice(1), renderManifest(content.languages));
   files.set('.nojekyll', '');
   return files;
 }

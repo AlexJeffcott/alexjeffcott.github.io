@@ -1,18 +1,22 @@
 import { parseArgs } from 'node:util';
 import { loadContent } from '../src/content.ts';
 import { absolute } from '../src/feed.ts';
+import { appManifest, ICONS, MANIFEST_PATH, TOUCH_ICON } from '../src/manifest.ts';
 import { planSite } from '../src/plan.ts';
 import { BASE_URL } from '../src/site.tsx';
 import {
   checkFeed,
   checkHeading,
   checkHome,
+  checkIcon,
+  checkManifest,
   checkNotFound,
   checkScript,
   checkStylesheet,
   formatCheck,
   type Check,
   type Fetched,
+  type FetchedBytes,
 } from '../src/smoke.ts';
 
 const { values, positionals } = parseArgs({
@@ -25,14 +29,27 @@ if (baseUrl === undefined) {
   process.exit(2);
 }
 
-async function get(path: string): Promise<Fetched> {
+async function request(path: string): Promise<Response> {
   const url = new URL(path.slice(1), baseUrl);
   if (values.bust !== undefined) url.searchParams.set('v', values.bust);
-  const res = await fetch(url, { headers: { 'cache-control': 'no-cache' } });
+  return fetch(url, { headers: { 'cache-control': 'no-cache' } });
+}
+
+async function get(path: string): Promise<Fetched> {
+  const res = await request(path);
   return {
     status: res.status,
     contentType: res.headers.get('content-type') ?? '',
     body: await res.text(),
+  };
+}
+
+async function getBytes(path: string): Promise<FetchedBytes> {
+  const res = await request(path);
+  return {
+    status: res.status,
+    contentType: res.headers.get('content-type') ?? '',
+    bytes: new Uint8Array(await res.arrayBuffer()),
   };
 }
 
@@ -77,6 +94,21 @@ const checks: Check[] = [
   ...(await Promise.all(perLanguage)),
   await guarded('/style.css', async () => checkStylesheet(await get('/style.css'))),
   await guarded('/elements.js', async () => checkScript(await get('/elements.js'))),
+  await guarded('/sw.js', async () => checkScript(await get('/sw.js'), '/sw.js')),
+  await guarded(MANIFEST_PATH, async () =>
+    checkManifest(
+      await get(MANIFEST_PATH),
+      appManifest(plan.languages.map((page) => page.language)),
+    ),
+  ),
+  ...(await Promise.all(
+    [
+      ...new Map(ICONS.map((icon) => [icon.src, icon.sizes])),
+      [TOUCH_ICON.href, TOUCH_ICON.sizes] as const,
+    ].map(([path, sizes]) =>
+      guarded(path, async () => checkIcon(path, await getBytes(path), sizes)),
+    ),
+  )),
   await guarded(missing, async () =>
     checkNotFound(
       missing,

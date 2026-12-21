@@ -52,6 +52,10 @@ export type LayoutProps = {
   publishedTime: string | undefined;
   stylesheetHref: string;
   scriptHref: string;
+  manifestHref: string;
+  themeColours: { light: string; dark: string };
+  icon: { href: string; sizes: string; type: string };
+  touchIconHref: string;
   feedHref: string;
   feedTitle: string;
   alternates: Alternate[];

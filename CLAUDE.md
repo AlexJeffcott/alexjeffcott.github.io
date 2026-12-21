@@ -13,6 +13,7 @@ Personal static site and blog. Bun, TypeScript, Preact rendered to static HTML a
 | `bun run fmt`   | Format (`bun fmt`)                                                                           |
 | `bun run lint`  | Lint (`bun lint`, rules in `bunfig.toml`)                                                    |
 | `bun run e2e`   | Build the fixtures (en-GB, it-IT, ar), run `features/*.feature` in chromium, firefox, webkit |
+| `bun run icons` | Draw the PNG icons in `public/icons/` (needs the Charter font, so macOS)                     |
 
 ## Content
 
@@ -57,6 +58,18 @@ Decided (fairledger decision D5). `src/client/elements.ts` is bundled by `bun ru
 - No `innerHTML`, `outerHTML` or `insertAdjacentHTML`. No user-facing string: the build puts labels into the markup from `src/strings/en-GB.ts`.
 - `<copy-code>` wraps every `<code-sample>`: a `hidden` button that the element shows when `navigator.clipboard.writeText` exists, the `<pre>`, and a `role="status"` span that gets the `data-copied` or `data-failed` text.
 - Speculation rules (decisions D8, D10): `src/client/speculation-rules.ts` appends `<script type="speculationrules">` to the head at run time, through `textContent`. No `dangerouslySetInnerHTML` (D4); semgrep blocks it. Chrome turns prerendering off while DevTools is attached, so `features/opening-pages-early.feature` proves the prefetch only, in Chromium only (`@chromium-only`).
+
+## Offline and install
+
+Decided (fairledger decisions D14, D17).
+
+- `/manifest.webmanifest` comes from `src/manifest.ts`: one app for the whole site, with `id`, `start_url` and `scope` all `/`. Its text is in the first language. Each other language goes in `name_localized` and `description_localized` (Chrome and Edge 148), keyed by the language subtag (`it`), or by the full tag when two site languages share a subtag. A text that is the same in every language is not repeated.
+- `src/theme.ts` holds the theme colours. A unit test keeps them equal to `--bg` in `public/style.css`. The icons are PNGs drawn by `scripts/icons.ts`; the build copies all of `public/`.
+- `src/worker/service-worker.ts` is bundled to `/sw.js` as a classic script. It handles same-origin GET only: network first (with navigation preload), then the cache `pages-v1`. It keeps an answer that is `ok` and not redirected. It downloads nothing ahead. Offline, Firefox resolves `preloadResponse` to an error response instead of rejecting; `networkFirst` treats both as a failure.
+- The first page loads before the worker exists. So `src/client/service-worker.ts`, on a page the worker does not control, posts `{ keep: [the page, its same-origin resources] }` to the worker. A controlled page needs no message.
+- To change what is kept, rename `CACHE`; activation deletes every other cache.
+- `features/reading-offline.feature` gives each scenario its own server (`Given the visitor is online`); "they lose their connection" stops it. In Firefox, Playwright's `waitForFunction` does not await an async predicate: poll `page.evaluate` with `expect.poll`.
+- `features/installing-the-site.feature` asks Chromium for installability errors through CDP (`@chromium-only`).
 
 ## Deploy
 
