@@ -1,5 +1,6 @@
 import { rm } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
+import { nextBuildStep, type PagesBuild } from '../src/pages.ts';
 import { buildDeployCommit, git, publish } from '../src/publish.ts';
 
 const { values } = parseArgs({ options: { 'dry-run': { type: 'boolean', default: false } } });
@@ -155,22 +156,37 @@ if (source.branch !== 'gh-pages' || source.path !== '/') {
 }
 await step('push main', ['git', 'push', 'origin', 'main']);
 
-async function waitForBuild(commit: string): Promise<void> {
-  const deadline = Date.now() + 10 * 60 * 1000;
+async function latestBuild(): Promise<{ build: PagesBuild | null; seen: string }> {
+  const { code, output } = await exec(['gh', 'api', `${api}/pages/builds/latest`]);
+  if (code !== 0) return { build: null, seen: output.trim() };
+  const build = JSON.parse(output) as PagesBuild;
+  return { build, seen: `commit ${build.commit}, status ${build.status}` };
+}
+
+async function requestBuild(): Promise<void> {
+  const { code, output } = await exec(['gh', 'api', '-X', 'POST', `${api}/pages/builds`]);
+  if (code !== 0) throw new Error(`gh api -X POST ${api}/pages/builds failed\n${output}`);
+  console.log('      requested a pages build');
+}
+
+async function waitForBuild(commit: string, pushed: boolean): Promise<void> {
+  const start = Date.now();
+  const deadline = start + 10 * 60 * 1000;
+  let requested = false;
   let last = 'no build seen';
   while (Date.now() < deadline) {
-    const { code, output } = await exec(['gh', 'api', `${api}/pages/builds/latest`]);
-    if (code === 0) {
-      const build = JSON.parse(output) as { commit?: string; status?: string };
-      last = `commit ${build.commit}, status ${build.status}`;
-      if (build.status === 'errored') throw new Error(`pages build errored: ${last}`);
-      if (build.commit === commit && build.status === 'built') return;
-    } else {
-      last = output;
+    const { build, seen } = await latestBuild();
+    last = seen;
+    const next = nextBuildStep(build, { commit, pushed, requested, waitedMs: Date.now() - start });
+    if (next === 'done') return;
+    if (next === 'errored') throw new Error(`pages build errored: ${last}`);
+    if (next === 'request') {
+      await requestBuild();
+      requested = true;
     }
     await Bun.sleep(10_000);
   }
   throw new Error(`timed out after 10 minutes waiting for ${commit}; last: ${last}`);
 }
-await attempt('wait for pages build', () => waitForBuild(published.commit));
+await attempt('wait for pages build', () => waitForBuild(published.commit, published.pushed));
 await smoke(liveUrl, 'live smoke', published.commit);
