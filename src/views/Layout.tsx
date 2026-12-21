@@ -10,10 +10,6 @@ export function Layout(props: LayoutProps & { children: ComponentChildren }) {
         <title>{props.title}</title>
         <link rel="stylesheet" href={props.stylesheetHref} />
         <script type="module" src={props.scriptHref}></script>
-        <script
-          type="speculationrules"
-          dangerouslySetInnerHTML={{ __html: props.speculationRules }}
-        ></script>
         <link
           rel="alternate"
           type="application/atom+xml"

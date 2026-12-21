@@ -24,7 +24,6 @@ export type LayoutProps = {
   title: string;
   stylesheetHref: string;
   scriptHref: string;
-  speculationRules: string;
   feedHref: string;
   feedTitle: string;
   skipLabel: string;

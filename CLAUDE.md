@@ -34,7 +34,7 @@ Decided (fairledger decision D5). `src/client/elements.ts` is bundled by `bun ru
 - State is in `signal`s from `@preact/signals-core`; an `effect` updates the DOM.
 - No `innerHTML`, `outerHTML` or `insertAdjacentHTML`. No user-facing string: the build puts labels into the markup from `src/strings/en-GB.ts`.
 - `<copy-code>` wraps every `<code-sample>`: a `hidden` button that the element shows when `navigator.clipboard.writeText` exists, the `<pre>`, and a `role="status"` span that gets the `data-copied` or `data-failed` text.
-- Speculation rules (decision D8): `src/speculation.ts`, written into each page head as `<script type="speculationrules">`. Chrome turns prerendering off while DevTools is attached, so `features/opening-pages-early.feature` proves the prefetch only, in Chromium only (`@chromium-only`).
+- Speculation rules (decisions D8, D10): `src/client/speculation-rules.ts` appends `<script type="speculationrules">` to the head at run time, through `textContent`. No `dangerouslySetInnerHTML` (D4); semgrep blocks it. Chrome turns prerendering off while DevTools is attached, so `features/opening-pages-early.feature` proves the prefetch only, in Chromium only (`@chromium-only`).
 
 ## Deploy
 
