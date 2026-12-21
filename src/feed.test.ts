@@ -1,3 +1,4 @@
+import { Fragment, h } from 'preact';
 import { expect, test } from 'bun:test';
 import { postUrl, renderFeed } from './feed.ts';
 import type { Post } from './types.ts';
@@ -8,7 +9,7 @@ const post = (address: string, title: string, published: string): Post => ({
   published,
   summary: 'S & T',
   draft: false,
-  html: '',
+  body: h(Fragment, null),
 });
 
 const base = 'https://alexjeffcott.github.io/';

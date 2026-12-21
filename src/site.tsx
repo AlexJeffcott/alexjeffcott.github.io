@@ -73,7 +73,7 @@ export function buildSite(posts: Post[], about: Page, direction: Direction): Sit
             publishedLabel={strings.publishedOn}
             dateTime={post.published}
             dateLabel={formatDate(post.published)}
-            html={post.html}
+            body={post.body}
           />,
         ),
       ),
@@ -86,7 +86,7 @@ export function buildSite(posts: Post[], about: Page, direction: Direction): Sit
         <TextPage
           layout={layoutFor(direction, 'about', about.title)}
           heading={about.title}
-          html={about.html}
+          body={about.body}
         />,
       ),
     ),

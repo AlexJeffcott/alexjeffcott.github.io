@@ -1,3 +1,5 @@
+import type { VNode } from 'preact';
+
 export type Direction = 'ltr' | 'rtl';
 
 export type PostMeta = {
@@ -8,9 +10,9 @@ export type PostMeta = {
   draft: boolean;
 };
 
-export type Post = PostMeta & { html: string };
+export type Post = PostMeta & { body: VNode };
 
-export type Page = { title: string; html: string };
+export type Page = { title: string; body: VNode };
 
 export type CurrentPage = 'home' | 'about' | 'post' | 'none';
 

@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import type { LayoutProps } from '../types.ts';
 import { Layout } from './Layout.tsx';
 
@@ -7,10 +8,10 @@ type Props = {
   publishedLabel: string;
   dateTime: string;
   dateLabel: string;
-  html: string;
+  body: ComponentChildren;
 };
 
-export function PostPage({ layout, heading, publishedLabel, dateTime, dateLabel, html }: Props) {
+export function PostPage({ layout, heading, publishedLabel, dateTime, dateLabel, body }: Props) {
   return (
     <Layout {...layout}>
       <article>
@@ -18,7 +19,7 @@ export function PostPage({ layout, heading, publishedLabel, dateTime, dateLabel,
         <p class="meta">
           {publishedLabel} <time datetime={dateTime}>{dateLabel}</time>
         </p>
-        <div class="body" dangerouslySetInnerHTML={{ __html: html }} />
+        <div class="body">{body}</div>
       </article>
     </Layout>
   );

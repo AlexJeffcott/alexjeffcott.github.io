@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { render } from 'preact-render-to-string';
 import { parseFrontMatter, parsePage, parsePost, publishedPosts } from './content.ts';
 
 const source = (extra: string) =>
@@ -23,7 +24,7 @@ describe('front matter', () => {
       published: '2026-11-02',
       draft: false,
     });
-    expect(post.html).toContain('<a href="/x/">a link</a>');
+    expect(render(post.body)).toContain('<a href="/x/">a link</a>');
   });
 
   test('reads the draft flag', () => {
@@ -43,10 +44,9 @@ describe('front matter', () => {
   });
 
   test('builds a page', () => {
-    expect(parsePage('---\ntitle: About\n---\n\nWrite this page.\n')).toEqual({
-      title: 'About',
-      html: '<p>Write this page.</p>\n',
-    });
+    const page = parsePage('---\ntitle: About\n---\n\nWrite this page.\n');
+    expect(page.title).toBe('About');
+    expect(render(page.body)).toBe('<p>Write this page.</p>');
   });
 });
 

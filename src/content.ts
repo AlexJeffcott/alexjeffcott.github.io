@@ -1,5 +1,6 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { markdownToPreact } from './markdown.ts';
 import type { Page, Post } from './types.ts';
 
 export type Parsed = { data: Record<string, unknown>; body: string };
@@ -37,13 +38,13 @@ export function parsePost(address: string, source: string): Post {
     published: day(data, address),
     summary: text(data, 'summary', address),
     draft: data.draft === true,
-    html: Bun.markdown.html(body),
+    body: markdownToPreact(body, address),
   };
 }
 
-export function parsePage(source: string): Page {
+export function parsePage(source: string, name = 'about'): Page {
   const { data, body } = parseFrontMatter(source);
-  return { title: text(data, 'title', 'about'), html: Bun.markdown.html(body) };
+  return { title: text(data, 'title', name), body: markdownToPreact(body, name) };
 }
 
 export function publishedPosts(posts: Post[]): Post[] {
@@ -63,5 +64,5 @@ export async function loadPosts(contentDir: string): Promise<Post[]> {
 }
 
 export async function loadAbout(contentDir: string): Promise<Page> {
-  return parsePage(await Bun.file(join(contentDir, 'about.md')).text());
+  return parsePage(await Bun.file(join(contentDir, 'about.md')).text(), 'about');
 }

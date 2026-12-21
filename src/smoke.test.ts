@@ -1,3 +1,4 @@
+import { Fragment, h } from 'preact';
 import { expect, test } from 'bun:test';
 import {
   checkAbout,
@@ -20,7 +21,7 @@ const post = (address: string, title: string, published: string): Post => ({
   published,
   summary: 's',
   draft: false,
-  html: '',
+  body: h(Fragment, null),
 });
 const newer = post('newer', 'Newer & better', '2026-02-01');
 const older = post('older', 'Older', '2026-01-01');
@@ -65,8 +66,12 @@ test('post and about check the h1', () => {
   expect(checkPost(newer, html('<h1>Newer &amp; better</h1>')).ok).toBe(true);
   expect(checkPost(newer, html('<h1>Other</h1>')).ok).toBe(false);
   expect(checkPost(newer, html('<h1>Newer &amp; better</h1>', 404)).ok).toBe(false);
-  expect(checkAbout(html('<h1>About</h1>'), { title: 'About', html: '' }).ok).toBe(true);
-  expect(checkAbout(html('<h1>Nope</h1>'), { title: 'About', html: '' }).ok).toBe(false);
+  expect(checkAbout(html('<h1>About</h1>'), { title: 'About', body: h(Fragment, null) }).ok).toBe(
+    true,
+  );
+  expect(checkAbout(html('<h1>Nope</h1>'), { title: 'About', body: h(Fragment, null) }).ok).toBe(
+    false,
+  );
 });
 
 test('feed needs xml, one entry per post and absolute urls', () => {
