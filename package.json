@@ -9,7 +9,7 @@
     "check": "bun check --no-script",
     "fmt": "bun fmt --no-script",
     "lint": "bun lint --no-script",
-    "e2e": "bun scripts/build.ts --content features/fixtures/content --out .test-site/ltr --dir ltr && bun scripts/build.ts --content features/fixtures/content --out .test-site/rtl --dir rtl && bunx playwright test"
+    "e2e": "bun scripts/build.ts --content features/fixtures/content --out .test-site/ltr --dir ltr && bun scripts/build.ts --content features/fixtures/content --out .test-site/rtl --dir rtl && bun --bun bddgen && bun --bun playwright test"
   },
   "dependencies": {
     "preact": "11.3.0",

@@ -1,0 +1,116 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, type Response } from '@playwright/test';
+import { test as base, createBdd } from 'playwright-bdd';
+import { loadPosts } from '../../src/content.ts';
+import type { Direction, Post } from '../../src/types.ts';
+import { PORTS } from './ports.ts';
+
+export const FIXTURE_CONTENT = 'features/fixtures/content';
+const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+export type Scheme = 'light' | 'dark';
+export type Edge = 'left' | 'right';
+
+const DIRECTIONS: Record<string, Direction> = { 'left-to-right': 'ltr', 'right-to-left': 'rtl' };
+
+export const directionOf = (name: string): Direction => {
+  const direction = DIRECTIONS[name];
+  if (direction === undefined) throw new Error(`Unknown direction "${name}"`);
+  return direction;
+};
+
+export class Visitor {
+  direction: Direction = 'ltr';
+  scheme: Scheme | undefined;
+  response: Response | null = null;
+  private posts: Post[] | undefined;
+
+  constructor(
+    readonly page: Page,
+    private readonly browserName: string,
+  ) {}
+
+  get baseUrl(): string {
+    return `http://127.0.0.1:${PORTS[this.direction]}`;
+  }
+
+  async fixturePosts(): Promise<Post[]> {
+    this.posts ??= await loadPosts(FIXTURE_CONTENT);
+    return this.posts;
+  }
+
+  async addressOf(title: string): Promise<string> {
+    const post = (await this.fixturePosts()).find((candidate) => candidate.title === title);
+    if (post === undefined) throw new Error(`No fixture post titled "${title}"`);
+    return post.address;
+  }
+
+  async pathOf(pageName: string): Promise<string> {
+    if (pageName === 'home page') return '/';
+    if (pageName === 'about page') return '/about/';
+    if (pageName === 'page-not-found page') return '/no-such-page/';
+    const post = /^post "(.+)"$/.exec(pageName);
+    if (post?.[1] !== undefined) return `/posts/${await this.addressOf(post[1])}/`;
+    throw new Error(`Unknown page "${pageName}"`);
+  }
+
+  async open(path: string): Promise<void> {
+    if (this.scheme !== undefined) await this.page.emulateMedia({ colorScheme: this.scheme });
+    this.response = await this.page.goto(`${this.baseUrl}${path}`);
+  }
+
+  async openPage(pageName: string): Promise<void> {
+    await this.open(await this.pathOf(pageName));
+  }
+
+  async pressTab(): Promise<void> {
+    const key = this.browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+    await this.page.keyboard.press(key);
+  }
+
+  async accessibilityViolations(): Promise<string[]> {
+    const result = await new AxeBuilder({ page: this.page }).withTags(WCAG_22_AA).analyze();
+    return result.violations.map(
+      (violation) =>
+        `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`,
+    );
+  }
+
+  async headingEdges() {
+    return this.page.evaluate(() => {
+      const main = document.querySelector('main');
+      const heading = main?.querySelector('h1');
+      if (!main || !heading) throw new Error('No main heading');
+      const range = document.createRange();
+      range.selectNodeContents(heading);
+      const text = range.getBoundingClientRect();
+      const container = main.getBoundingClientRect();
+      return {
+        textLeft: text.left,
+        textRight: text.right,
+        containerLeft: container.left,
+        containerRight: container.right,
+      };
+    });
+  }
+
+  async expectHeadingAt(edge: Edge): Promise<void> {
+    const box = await this.headingEdges();
+    const tolerance = 1;
+    if (edge === 'left') {
+      expect(Math.abs(box.textLeft - box.containerLeft)).toBeLessThanOrEqual(tolerance);
+      expect(box.containerRight - box.textRight).toBeGreaterThan(tolerance);
+    } else {
+      expect(Math.abs(box.containerRight - box.textRight)).toBeLessThanOrEqual(tolerance);
+      expect(box.textLeft - box.containerLeft).toBeGreaterThan(tolerance);
+    }
+  }
+}
+
+export const test = base.extend<{ visitor: Visitor }>({
+  visitor: async ({ page, browserName }, use) => {
+    await use(new Visitor(page, browserName));
+  },
+});
+
+export const { Given, When, Then } = createBdd(test);
