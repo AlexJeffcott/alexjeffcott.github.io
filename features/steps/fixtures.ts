@@ -9,13 +9,13 @@ import {
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test as base, createBdd } from 'playwright-bdd';
+import { describeViolation, WCAG_22_AA } from '../../src/accessibility.ts';
 import { loadPosts } from '../../src/content.ts';
 import type { Direction, Post } from '../../src/types.ts';
 import { PORTS } from './ports.ts';
 
 export const FIXTURE_CONTENT = 'features/fixtures/content';
 const READABILITY = 'node_modules/@mozilla/readability';
-const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 export type Scheme = 'light' | 'dark';
 export type Edge = 'left' | 'right';
@@ -253,10 +253,7 @@ export class Visitor {
 
   async accessibilityViolations(): Promise<string[]> {
     const result = await new AxeBuilder({ page: this.page }).withTags(WCAG_22_AA).analyze();
-    return result.violations.map(
-      (violation) =>
-        `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`,
-    );
+    return result.violations.map(describeViolation);
   }
 
   async headingEdges() {

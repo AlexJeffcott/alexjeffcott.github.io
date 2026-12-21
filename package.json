@@ -6,6 +6,7 @@
     "build": "bun scripts/build.ts",
     "serve": "bun scripts/serve.ts",
     "smoke": "bun scripts/smoke.ts",
+    "a11y": "bun scripts/accessibility.ts",
     "deploy": "bun scripts/deploy.ts",
     "test": "bun test src scripts",
     "check": "bun check --no-script",

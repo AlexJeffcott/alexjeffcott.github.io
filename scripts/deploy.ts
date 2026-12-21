@@ -91,12 +91,16 @@ await rm(`${root}dist`, { recursive: true, force: true });
 await step('build', ['bun', 'run', 'build']);
 await step('gitleaks dir dist', ['gitleaks', 'dir', 'dist', '--no-banner']);
 
-async function smoke(baseUrl: string, name: string, bust?: string): Promise<void> {
-  const cmd = ['bun', 'scripts/smoke.ts', baseUrl, ...(bust === undefined ? [] : ['--bust', bust])];
+async function reported(name: string, cmd: string[]): Promise<void> {
   const { code, output } = await exec(cmd);
   if (code !== 0) fail(name, output);
   console.log(`ok    ${name}`);
   console.log(output.trimEnd().replace(/^/gm, '        '));
+}
+
+async function smoke(baseUrl: string, name: string, bust?: string): Promise<void> {
+  const cmd = ['bun', 'scripts/smoke.ts', baseUrl, ...(bust === undefined ? [] : ['--bust', bust])];
+  await reported(name, cmd);
 }
 
 const probe = Bun.serve({ port: 0, fetch: () => new Response('') });
@@ -118,6 +122,11 @@ try {
   }
   if (!up) fail('local server', `no answer on port ${port}`);
   await smoke(`http://127.0.0.1:${port}/`, 'local smoke');
+  await reported('local accessibility', [
+    'bun',
+    'scripts/accessibility.ts',
+    `http://127.0.0.1:${port}/`,
+  ]);
 } finally {
   server.kill();
 }
