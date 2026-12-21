@@ -1,0 +1,24 @@
+export type Strings = {
+  languageName: string;
+  siteName: string;
+  author: string;
+  siteDescription: string;
+  navigationLabel: string;
+  languagesLabel: string;
+  titleSeparator: string;
+  home: string;
+  about: string;
+  skipToContent: string;
+  pageNotFound: string;
+  pageNotFoundBody: string;
+  backToHome: string;
+  posts: string;
+  noPosts: string;
+  publishedOn: { before: string; after: string };
+  feedTitle: string;
+  copyCode: string;
+  codeSample: (file: string) => string;
+  codeCopied: string;
+  copyFailed: string;
+  inLanguage: (language: string) => string;
+};

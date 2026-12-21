@@ -20,7 +20,17 @@ export function HomePage({ layout, heading, postsHeading, emptyLabel, items }: P
         <ul class="posts" role="list">
           {items.map((item) => (
             <li key={item.href}>
-              <a href={item.href}>{item.title}</a>
+              <span class="entry">
+                <a href={item.href} hreflang={item.lang} lang={item.lang} dir={item.dir}>
+                  {item.title}
+                </a>
+                {item.languageLabel === undefined ? null : (
+                  <>
+                    {' '}
+                    <span class="language">{item.languageLabel}</span>
+                  </>
+                )}
+              </span>
               <time datetime={item.dateTime}>{item.dateLabel}</time>
             </li>
           ))}

@@ -12,6 +12,15 @@ Feature: Finding your way
       | home page  | Home    |
       | about page | About   |
 
+  Scenario: Italian pages have Italian navigation
+    Given the visitor reads the site in Italian
+    When a visitor opens the about page
+    Then the site navigation has these links:
+      | name     | address    |
+      | Home     | /it/       |
+      | Chi sono | /it/about/ |
+    And the navigation marks "Chi sono" as the current page
+
   Scenario: A visitor goes from a post to the about page
     Given a visitor is on the post "First post"
     When they open "About" in the site navigation

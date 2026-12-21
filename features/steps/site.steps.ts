@@ -1,11 +1,19 @@
 import { expect } from '@playwright/test';
 import type { DataTable } from 'playwright-bdd';
-import { directionOf, Given, type Edge, type Scheme, Then, When } from './fixtures.ts';
+import {
+  directionNamed,
+  Given,
+  localeNamed,
+  type Edge,
+  type Scheme,
+  Then,
+  When,
+} from './fixtures.ts';
 
 const PAGE = '(home page|about page|page-not-found page|post "[^"]+")';
 
-Given('the site is built in {word} direction', ({ visitor }, name: string) => {
-  visitor.direction = directionOf(name);
+Given('the visitor reads the site in {word}', ({ visitor }, name: string) => {
+  visitor.language = localeNamed(name);
 });
 
 Given("the visitor's system prefers the {word} colour scheme", ({ visitor }, scheme: string) => {
@@ -17,16 +25,16 @@ Given("the visitor's screen is {int} pixels wide", async ({ visitor }, width: nu
 });
 
 Given('the site has these posts:', async ({ visitor }, table: DataTable) => {
-  const posts = await visitor.fixturePosts();
-  const rows = table.hashes();
-  expect(posts.length).toBe(rows.length);
-  for (const row of rows) {
-    const post = posts.find((candidate) => candidate.address === row.address);
-    expect(post, `fixture post ${row.address}`).toBeDefined();
-    expect(post?.title).toBe(row.title);
-    expect(post?.published).toBe(row.published);
-    expect(post?.draft ? 'yes' : 'no').toBe(row.draft);
-  }
+  const { posts } = (await visitor.fixtureSite()).content;
+  const describe = (row: Record<string, string>) =>
+    [row.language, row.title, row.address, row.published, row.draft].join(' | ');
+  const actual = posts.map((post) =>
+    [post.locale, post.title, post.address, post.published, post.draft ? 'yes' : 'no'].join(' | '),
+  );
+  const expected = table
+    .hashes()
+    .map((row) => describe({ ...row, language: localeNamed(row.language ?? '') }));
+  expect(actual.toSorted()).toEqual(expected.toSorted());
 });
 
 Given(new RegExp(`^a visitor is on the ${PAGE}$`), async ({ visitor }, pageName: string) => {
@@ -46,7 +54,7 @@ When('they open the post {string}', async ({ visitor }, title: string) => {
 });
 
 When('they open {string} in the site navigation', async ({ visitor }, name: string) => {
-  await visitor.page.getByRole('navigation').getByRole('link', { name, exact: true }).click();
+  await visitor.siteNavigation().getByRole('link', { name, exact: true }).click();
 });
 
 When('they point at the post {string} and then open it', async ({ visitor }, title: string) => {
@@ -67,8 +75,24 @@ Then('they see that it was published on {string}', async ({ visitor }, date: str
 });
 
 Then('they see these posts in this order:', async ({ visitor }, table: DataTable) => {
-  const titles = await visitor.page.locator('main .posts li a').allTextContents();
-  expect(titles).toEqual(table.hashes().map((row) => row.title));
+  const rows = table.hashes();
+  const items = await visitor.page.locator('main .posts li').evaluateAll((elements) =>
+    elements.map((element) => {
+      const link = element.querySelector('a');
+      return {
+        title: link?.textContent ?? '',
+        language: link?.closest('[lang]')?.getAttribute('lang') ?? '',
+        label: element.querySelector('.language')?.textContent ?? '',
+      };
+    }),
+  );
+  expect(items).toEqual(
+    rows.map((row) => ({
+      title: row.title,
+      language: row.language ?? items.find((item) => item.title === row.title)?.language,
+      label: row.label ?? '',
+    })),
+  );
 });
 
 Then('they do not see the post {string}', async ({ visitor }, title: string) => {
@@ -91,6 +115,58 @@ Then('the response status is {int}', ({ visitor }, status: number) => {
   expect(visitor.response?.status()).toBe(status);
 });
 
+When('they choose {string} in the language links', async ({ visitor }, name: string) => {
+  await visitor.languageNavigation().getByRole('link', { name, exact: true }).click();
+});
+
+Then('the address is {string}', async ({ visitor }, path: string) => {
+  await expect(visitor.page).toHaveURL(`${visitor.baseUrl}${path}`);
+});
+
+Then('the language links are:', async ({ visitor }, table: DataTable) => {
+  const links = await visitor
+    .languageNavigation()
+    .getByRole('link')
+    .evaluateAll((anchors) =>
+      anchors.map((anchor) => ({
+        name: anchor.textContent ?? '',
+        language: anchor.getAttribute('lang') ?? '',
+        hreflang: anchor.getAttribute('hreflang') ?? '',
+        address: anchor.getAttribute('href') ?? '',
+      })),
+    );
+  expect(links).toEqual(table.hashes().map((row) => ({ ...row, hreflang: row.language ?? '' })));
+});
+
+Then('the page names these versions:', async ({ visitor }, table: DataTable) => {
+  const versions = await visitor.page
+    .locator('head link[rel="alternate"][hreflang]')
+    .evaluateAll((links) =>
+      links.map((link) => ({
+        language: link.getAttribute('hreflang') ?? '',
+        address: link.getAttribute('href') ?? '',
+      })),
+    );
+  expect(versions).toEqual(table.hashes());
+});
+
+Then('the post {string} reads left to right', async ({ visitor }, title: string) => {
+  await expect(
+    visitor.page.getByRole('main').getByRole('link', { name: title, exact: true }),
+  ).toHaveCSS('direction', 'ltr');
+});
+
+Then(
+  'the page says {string} in {word}, with a link to {string}',
+  async ({ visitor }, heading: string, name: string, path: string) => {
+    const locale = localeNamed(name);
+    const block = visitor.page.locator(`main [lang="${locale}"]`);
+    await expect(block.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+    await expect(block).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr');
+    await expect(block.getByRole('link')).toHaveAttribute('href', path);
+  },
+);
+
 Then('they can follow a link to the home page', async ({ visitor }) => {
   await visitor.page.getByRole('main').getByRole('link').first().click();
   await expect(visitor.page).toHaveURL(`${visitor.baseUrl}/`);
@@ -100,7 +176,7 @@ Then('they can follow a link to the home page', async ({ visitor }) => {
 });
 
 Then('the site navigation has links to the home page and the about page', async ({ visitor }) => {
-  const links = visitor.page.getByRole('navigation').getByRole('link');
+  const links = visitor.siteNavigation().getByRole('link');
   await expect(links).toHaveText(['Home', 'About']);
   expect(await links.evaluateAll((anchors) => anchors.map((a) => a.getAttribute('href')))).toEqual([
     '/',
@@ -108,14 +184,27 @@ Then('the site navigation has links to the home page and the about page', async 
   ]);
 });
 
+Then('the site navigation has these links:', async ({ visitor }, table: DataTable) => {
+  const links = await visitor
+    .siteNavigation()
+    .getByRole('link')
+    .evaluateAll((anchors) =>
+      anchors.map((anchor) => ({
+        name: anchor.textContent ?? '',
+        address: anchor.getAttribute('href') ?? '',
+      })),
+    );
+  expect(links).toEqual(table.hashes());
+});
+
 Then('the navigation marks {string} as the current page', async ({ visitor }, name: string) => {
-  const current = visitor.page.getByRole('navigation').locator('[aria-current="page"]');
+  const current = visitor.siteNavigation().locator('[aria-current="page"]');
   await expect(current).toHaveCount(1);
   await expect(current).toHaveText(name);
 });
 
 When('a feed reader fetches the feed', async ({ visitor }) => {
-  await visitor.open('/feed.xml');
+  await visitor.open((await visitor.languagePlan()).feed);
 });
 
 Then('the feed lists these posts in this order:', async ({ visitor }, table: DataTable) => {
@@ -123,12 +212,17 @@ Then('the feed lists these posts in this order:', async ({ visitor }, table: Dat
   const entries = await visitor.page.evaluate((source) => {
     const feed = new DOMParser().parseFromString(source, 'application/xml');
     return [...feed.getElementsByTagName('entry')].map((entry) => ({
-      title: entry.getElementsByTagName('title')[0]?.textContent,
-      address: entry.getElementsByTagName('link')[0]?.getAttribute('href'),
+      title: entry.getElementsByTagName('title')[0]?.textContent ?? '',
+      address: entry.getElementsByTagName('link')[0]?.getAttribute('href') ?? '',
+      language: entry.getAttributeNS('http://www.w3.org/XML/1998/namespace', 'lang') ?? '',
     }));
   }, xml ?? '');
   expect(entries).toEqual(
-    table.hashes().map((row) => ({ title: row.title, address: row.address })),
+    table.hashes().map((row) => ({
+      title: row.title,
+      address: row.address,
+      language: row.language ?? entries.find((entry) => entry.title === row.title)?.language ?? '',
+    })),
   );
 });
 
@@ -145,7 +239,7 @@ Then(
   async ({ visitor }, language: string, direction: string) => {
     const html = visitor.page.locator('html');
     await expect(html).toHaveAttribute('lang', language);
-    await expect(html).toHaveAttribute('dir', directionOf(direction));
+    await expect(html).toHaveAttribute('dir', directionNamed(direction));
   },
 );
 

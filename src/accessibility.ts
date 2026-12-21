@@ -1,4 +1,4 @@
-import type { Post } from './types.ts';
+import type { SitePlan } from './types.ts';
 
 export const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 export const BROWSERS = ['chromium', 'firefox', 'webkit'] as const;
@@ -13,8 +13,15 @@ export type Violation = {
 
 export type Run = { path: string; browser: string; scheme: string; problems: string[] };
 
-export function pagePaths(published: Post[], missing: string): string[] {
-  return ['/', ...published.map((post) => `/posts/${post.address}/`), '/about/', missing];
+export function pagePaths(plan: SitePlan, missing: string): string[] {
+  return [
+    ...plan.languages.flatMap((page) => [
+      page.home,
+      ...page.posts.map((listed) => listed.path),
+      page.about.path,
+    ]),
+    missing,
+  ];
 }
 
 export function describeViolation(violation: Violation): string {

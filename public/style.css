@@ -12,6 +12,17 @@
     monospace;
   --measure: 34em;
   --gutter: clamp(1.25rem, 5vw, 2rem);
+  --tracking-tight: -0.01em;
+  --tracking-wide: 0.08em;
+  --quote-style: italic;
+}
+
+:lang(ar),
+:lang(fa),
+:lang(ur) {
+  --tracking-tight: 0;
+  --tracking-wide: 0;
+  --quote-style: normal;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -104,6 +115,11 @@ main:focus {
 }
 
 header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
   padding-block-start: 2rem;
 }
 
@@ -150,7 +166,7 @@ h3 {
 h1 {
   margin-block-end: 0.75em;
   font-size: clamp(1.875rem, 1.45rem + 1.6vw, 2.5rem);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--tracking-tight);
   line-height: 1.15;
 }
 
@@ -178,7 +194,7 @@ blockquote {
   color: var(--muted);
   font-size: 0.8125em;
   font-weight: 400;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
 }
 
@@ -204,6 +220,11 @@ blockquote {
 
 .posts a:hover {
   text-decoration-color: var(--accent);
+}
+
+.posts .language {
+  color: var(--muted);
+  font-size: 0.875em;
 }
 
 .posts time {
@@ -263,7 +284,7 @@ blockquote {
   margin-inline: 0;
   padding-inline-start: 1.25em;
   border-inline-start: 2px solid var(--rule);
-  font-style: italic;
+  font-style: var(--quote-style);
 }
 
 blockquote p {
@@ -420,4 +441,14 @@ copy-code > [role='status'] {
   :not(pre) > code {
     border: 1px solid CanvasText;
   }
+}
+
+.other-language {
+  margin-block-start: 2.5em;
+  padding-block-start: 1.5em;
+  border-block-start: 1px solid var(--rule);
+}
+
+.other-language h2 {
+  margin-block-end: 0.5em;
 }

@@ -10,9 +10,10 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test as base, createBdd } from 'playwright-bdd';
 import { describeViolation, WCAG_22_AA } from '../../src/accessibility.ts';
-import { loadPosts } from '../../src/content.ts';
-import type { Direction, Post } from '../../src/types.ts';
-import { PORTS } from './ports.ts';
+import { loadContent } from '../../src/content.ts';
+import { planSite } from '../../src/plan.ts';
+import type { Content, Direction, LanguagePlan, SitePlan } from '../../src/types.ts';
+import { PORT } from './ports.ts';
 
 export const FIXTURE_CONTENT = 'features/fixtures/content';
 const READABILITY = 'node_modules/@mozilla/readability';
@@ -22,10 +23,18 @@ export type Edge = 'left' | 'right';
 
 const DIRECTIONS: Record<string, Direction> = { 'left-to-right': 'ltr', 'right-to-left': 'rtl' };
 
-export const directionOf = (name: string): Direction => {
+export const directionNamed = (name: string): Direction => {
   const direction = DIRECTIONS[name];
   if (direction === undefined) throw new Error(`Unknown direction "${name}"`);
   return direction;
+};
+
+const LANGUAGES: Record<string, string> = { English: 'en-GB', Italian: 'it-IT', Arabic: 'ar' };
+
+export const localeNamed = (name: string): string => {
+  const locale = LANGUAGES[name];
+  if (locale === undefined) throw new Error(`Unknown language "${name}"`);
+  return locale;
 };
 
 export type ReaderView = {
@@ -43,12 +52,12 @@ export type ReaderView = {
 };
 
 export class Visitor {
-  direction: Direction = 'ltr';
+  language = 'en-GB';
   scheme: Scheme | undefined;
   response: Response | null = null;
   clipboard: 'accepting' | 'refusing' | undefined;
   speculativePurpose: string | undefined;
-  private posts: Post[] | undefined;
+  private site: { content: Content; plan: SitePlan } | undefined;
   private reader: { url: string; view: ReaderView } | undefined;
   private readonly extraContexts: BrowserContext[] = [];
 
@@ -105,27 +114,48 @@ export class Visitor {
   }
 
   get baseUrl(): string {
-    return `http://127.0.0.1:${PORTS[this.direction]}`;
+    return `http://127.0.0.1:${PORT}`;
   }
 
-  async fixturePosts(): Promise<Post[]> {
-    this.posts ??= await loadPosts(FIXTURE_CONTENT);
-    return this.posts;
+  async fixtureSite(): Promise<{ content: Content; plan: SitePlan }> {
+    if (this.site === undefined) {
+      const content = await loadContent(FIXTURE_CONTENT);
+      this.site = { content, plan: planSite(content) };
+    }
+    return this.site;
   }
 
-  async addressOf(title: string): Promise<string> {
-    const post = (await this.fixturePosts()).find((candidate) => candidate.title === title);
-    if (post === undefined) throw new Error(`No fixture post titled "${title}"`);
-    return post.address;
+  async languagePlan(): Promise<LanguagePlan> {
+    const { plan } = await this.fixtureSite();
+    const page = plan.languages.find((candidate) => candidate.language.locale === this.language);
+    if (page === undefined) throw new Error(`The fixture site has no language ${this.language}`);
+    return page;
+  }
+
+  async pathOfPost(title: string): Promise<string> {
+    const { plan } = await this.fixtureSite();
+    const listed = [...plan.versions.values()]
+      .flat()
+      .find((candidate) => candidate.version.title === title);
+    if (listed === undefined) throw new Error(`No published fixture post titled "${title}"`);
+    return listed.path;
   }
 
   async pathOf(pageName: string): Promise<string> {
-    if (pageName === 'home page') return '/';
-    if (pageName === 'about page') return '/about/';
+    if (pageName === 'home page') return (await this.languagePlan()).home;
+    if (pageName === 'about page') return (await this.languagePlan()).about.path;
     if (pageName === 'page-not-found page') return '/no-such-page/';
     const post = /^post "(.+)"$/.exec(pageName);
-    if (post?.[1] !== undefined) return `/posts/${await this.addressOf(post[1])}/`;
+    if (post?.[1] !== undefined) return this.pathOfPost(post[1]);
     throw new Error(`Unknown page "${pageName}"`);
+  }
+
+  siteNavigation() {
+    return this.page.getByRole('banner').getByRole('navigation').first();
+  }
+
+  languageNavigation() {
+    return this.page.getByRole('banner').getByRole('navigation').nth(1);
   }
 
   async open(path: string): Promise<void> {

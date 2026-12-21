@@ -25,6 +25,14 @@ export function Layout(props: LayoutProps & { children: ComponentChildren }) {
           href={props.feedHref}
           title={props.feedTitle}
         />
+        {props.alternates.map((alternate) => (
+          <link
+            key={alternate.hreflang}
+            rel="alternate"
+            hreflang={alternate.hreflang}
+            href={alternate.href}
+          />
+        ))}
       </head>
       <body>
         <a class="skip-link" href="#content">
@@ -37,6 +45,17 @@ export function Layout(props: LayoutProps & { children: ComponentChildren }) {
                 <li key={item.href}>
                   <a href={item.href} aria-current={item.current ? 'page' : undefined}>
                     {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-label={props.languagesLabel} class="languages">
+            <ul role="list">
+              {props.languageLinks.map((link) => (
+                <li key={link.lang}>
+                  <a href={link.href} hreflang={link.lang} lang={link.lang} dir={link.dir}>
+                    {link.label}
                   </a>
                 </li>
               ))}

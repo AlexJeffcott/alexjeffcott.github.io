@@ -1,0 +1,26 @@
+import type { Strings } from './types.ts';
+
+export const strings: Strings = {
+  languageName: 'Italiano',
+  siteName: 'Alex Jeffcott',
+  author: 'Alex Jeffcott',
+  siteDescription: 'Articoli di Alex Jeffcott',
+  navigationLabel: 'Sito',
+  languagesLabel: 'Lingue',
+  titleSeparator: ' | ',
+  home: 'Home',
+  about: 'Chi sono',
+  skipToContent: 'Vai al contenuto',
+  pageNotFound: 'Pagina non trovata',
+  pageNotFoundBody: 'Non c’è niente a questo indirizzo.',
+  backToHome: 'Torna alla pagina iniziale',
+  posts: 'Articoli',
+  noPosts: 'Ancora nessun articolo.',
+  publishedOn: { before: 'Pubblicato il ', after: '' },
+  feedTitle: 'Alex Jeffcott: tutti gli articoli',
+  copyCode: 'Copia il codice',
+  codeSample: (file) => `Esempio di codice: ${file}`,
+  codeCopied: 'Copiato',
+  copyFailed: 'Copia non riuscita',
+  inLanguage: (language) => `in ${language.toLocaleLowerCase('it-IT')}`,
+};

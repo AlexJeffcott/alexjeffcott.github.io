@@ -1,0 +1,26 @@
+import type { Strings } from './types.ts';
+
+export const strings: Strings = {
+  languageName: 'العربية',
+  siteName: 'Alex Jeffcott',
+  author: 'Alex Jeffcott',
+  siteDescription: 'منشورات Alex Jeffcott',
+  navigationLabel: 'الموقع',
+  languagesLabel: 'اللغات',
+  titleSeparator: ' | ',
+  home: 'الرئيسية',
+  about: 'نبذة',
+  skipToContent: 'انتقل إلى المحتوى',
+  pageNotFound: 'الصفحة غير موجودة',
+  pageNotFoundBody: 'لا يوجد شيء في هذا العنوان.',
+  backToHome: 'العودة إلى الصفحة الرئيسية',
+  posts: 'المنشورات',
+  noPosts: 'لا توجد منشورات بعد.',
+  publishedOn: { before: 'نُشر في ', after: '' },
+  feedTitle: 'Alex Jeffcott: كل المنشورات',
+  copyCode: 'نسخ الشيفرة',
+  codeSample: (file) => `مثال شيفرة: ${file}`,
+  codeCopied: 'تم النسخ',
+  copyFailed: 'تعذّر النسخ',
+  inLanguage: (language) => `باللغة ${language}`,
+};

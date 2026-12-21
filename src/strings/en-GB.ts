@@ -1,9 +1,12 @@
-export const strings = {
-  locale: 'en-GB',
+import type { Strings } from './types.ts';
+
+export const strings: Strings = {
+  languageName: 'English',
   siteName: 'Alex Jeffcott',
   author: 'Alex Jeffcott',
   siteDescription: 'Posts by Alex Jeffcott',
   navigationLabel: 'Site',
+  languagesLabel: 'Languages',
   titleSeparator: ' | ',
   home: 'Home',
   about: 'About',
@@ -13,13 +16,11 @@ export const strings = {
   backToHome: 'Back to the home page',
   posts: 'Posts',
   noPosts: 'No posts yet.',
-  publishedOn: 'Published on',
+  publishedOn: { before: 'Published on ', after: '' },
   feedTitle: 'Alex Jeffcott: all posts',
-  feedLinkLabel: 'Feed',
   copyCode: 'Copy code',
-  codeSample: (file: string) => `Code sample: ${file}`,
+  codeSample: (file) => `Code sample: ${file}`,
   codeCopied: 'Copied',
   copyFailed: 'Copy failed',
-} as const;
-
-export type Strings = typeof strings;
+  inLanguage: (language) => `in ${language}`,
+};

@@ -1,12 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { render } from 'preact-render-to-string';
 import { htmlToPreact } from './html.ts';
+import { strings } from './strings/en-GB.ts';
 
 const noSamples = (src: string): string => {
   throw new Error(`unexpected sample ${src}`);
 };
 const html = (input: string, readSample: (src: string) => string = noSamples) =>
-  render(htmlToPreact(input, { source: 'sample', readSample }));
+  render(htmlToPreact(input, { source: 'sample', readSample, strings }));
 
 test('headings', () => {
   expect(html('<h2>Two</h2><h3>Three</h3><h2>Two</h2>')).toBe(
@@ -64,7 +65,7 @@ test('a stray closing tag does not appear', () => {
 });
 
 describe('rejections', () => {
-  const options = { source: 'my-post', readSample: noSamples };
+  const options = { source: 'my-post', readSample: noSamples, strings };
   test('script', () => {
     expect(() => htmlToPreact('<script>1</script>', options)).toThrow('my-post: ');
   });

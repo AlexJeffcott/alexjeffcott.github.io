@@ -1,23 +1,44 @@
 import { Fragment, h } from 'preact';
 import { expect, test } from 'bun:test';
 import { describeViolation, pagePaths, report, type Run } from './accessibility.ts';
-import type { Post } from './types.ts';
+import { siteLanguages } from './languages.ts';
+import { planSite } from './plan.ts';
+import type { PostVersion } from './types.ts';
 
-const post = (address: string): Post => ({
-  address,
-  title: address,
-  published: '2026-01-01',
+const languages = siteLanguages(['en-GB', 'it-IT']);
+const post = (key: string, locale: string, published: string): PostVersion => ({
+  key,
+  locale,
+  address: key,
+  title: key,
+  published,
   summary: 's',
   draft: false,
   body: h(Fragment, null),
 });
 
-test('pages: home, each post, about, then the missing address', () => {
-  expect(pagePaths([post('b'), post('a')], '/no-such-page-x/')).toEqual([
+test("pages: each language's home, its posts and about, then the missing address", () => {
+  const plan = planSite({
+    languages,
+    posts: [
+      post('a', 'en-GB', '2026-01-01'),
+      post('b', 'en-GB', '2026-02-01'),
+      post('a', 'it-IT', '2026-01-01'),
+    ],
+    about: languages.map((language) => ({
+      locale: language.locale,
+      title: 'A',
+      body: h(Fragment, null),
+    })),
+  });
+  expect(pagePaths(plan, '/no-such-page-x/')).toEqual([
     '/',
     '/posts/b/',
     '/posts/a/',
     '/about/',
+    '/it/',
+    '/it/posts/a/',
+    '/it/about/',
     '/no-such-page-x/',
   ]);
 });

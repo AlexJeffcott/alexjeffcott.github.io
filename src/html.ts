@@ -1,11 +1,15 @@
 import { Fragment, h, type ComponentChild, type VNode } from 'preact';
 import { parseFragment, type DefaultTreeAdapterMap } from 'parse5';
-import { strings } from './strings/en-GB.ts';
+import type { Strings } from './strings/types.ts';
 
 type Node = DefaultTreeAdapterMap['childNode'];
 type Element = DefaultTreeAdapterMap['element'];
 
-export type HtmlOptions = { source: string; readSample: (src: string) => string };
+export type HtmlOptions = {
+  source: string;
+  readSample: (src: string) => string;
+  strings: Strings;
+};
 
 const URL_ATTRIBUTES = new Set(['href', 'src', 'action', 'formaction', 'data', 'xlink:href']);
 const LEFT_TO_RIGHT = new Set(['code', 'kbd', 'samp', 'pre']);
@@ -82,7 +86,7 @@ function checkStructure(nodes: Node[], source: string): void {
 }
 
 function codeSample(element: Element, options: HtmlOptions): VNode {
-  const { source, readSample } = options;
+  const { source, readSample, strings } = options;
   const src = element.attrs.find((attribute) => attribute.name === 'src')?.value ?? '';
   if (src === '') throw new Error(`${source}: <code-sample> needs a src`);
   for (const child of element.childNodes) {

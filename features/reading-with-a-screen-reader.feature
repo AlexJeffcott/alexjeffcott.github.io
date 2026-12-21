@@ -15,6 +15,12 @@ Feature: Reading with a screen reader
               - link "Home"
             - listitem:
               - link "About"
+        - navigation "Languages":
+          - list:
+            - listitem:
+              - link "Italiano"
+            - listitem:
+              - link "العربية"
       - main:
         - heading "Alex Jeffcott" [level=1]
         - heading "Posts" [level=2]
@@ -25,6 +31,24 @@ Feature: Reading with a screen reader
           - listitem:
             - link "First post"
             - time: 2 November 2026
+      """
+
+  Scenario: A screen reader user hears which language a listed post is in
+    Given the visitor reads the site in Italian
+    When a visitor opens the home page
+    Then a screen reader finds this structure:
+      """
+      - main:
+        - heading "Alex Jeffcott" [level=1]
+        - heading "Articoli" [level=2]
+        - list:
+          - listitem:
+            - link "Second post"
+            - text: in inglese
+            - time: 14 dicembre 2026
+          - listitem:
+            - link "Primo post"
+            - time: 2 novembre 2026
       """
 
   Scenario: A screen reader user reads a post

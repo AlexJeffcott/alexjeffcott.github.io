@@ -10,7 +10,8 @@ import {
   WCAG_22_AA,
   type Run,
 } from '../src/accessibility.ts';
-import { loadPosts, publishedPosts } from '../src/content.ts';
+import { loadContent } from '../src/content.ts';
+import { planSite } from '../src/plan.ts';
 
 const { values, positionals } = parseArgs({
   options: { content: { type: 'string', default: 'content' } },
@@ -22,8 +23,8 @@ if (baseUrl === undefined) {
   process.exit(2);
 }
 
-const published = publishedPosts(await loadPosts(values.content));
-const paths = pagePaths(published, `/no-such-page-${crypto.randomUUID().slice(0, 8)}/`);
+const plan = planSite(await loadContent(values.content));
+const paths = pagePaths(plan, `/no-such-page-${crypto.randomUUID().slice(0, 8)}/`);
 const engines = { chromium, firefox, webkit };
 
 async function check(name: (typeof BROWSERS)[number]): Promise<Run[]> {

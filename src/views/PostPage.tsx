@@ -5,21 +5,24 @@ import { Layout } from './Layout.tsx';
 type Props = {
   layout: LayoutProps;
   heading: string;
-  publishedLabel: string;
+  publishedBefore: string;
+  publishedAfter: string;
   dateTime: string;
   dateLabel: string;
   body: ComponentChildren;
 };
 
-export function PostPage({ layout, heading, publishedLabel, dateTime, dateLabel, body }: Props) {
+export function PostPage(props: Props) {
   return (
-    <Layout {...layout}>
+    <Layout {...props.layout}>
       <article class="body">
-        <h1>{heading}</h1>
+        <h1>{props.heading}</h1>
         <p class="meta">
-          {publishedLabel} <time datetime={dateTime}>{dateLabel}</time>
+          {props.publishedBefore}
+          <time datetime={props.dateTime}>{props.dateLabel}</time>
+          {props.publishedAfter}
         </p>
-        {body}
+        {props.body}
       </article>
     </Layout>
   );

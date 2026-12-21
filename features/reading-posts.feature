@@ -4,10 +4,12 @@ Feature: Reading posts
 
   Background:
     Given the site has these posts:
-      | title               | address       | published  | draft |
-      | First post          | first-post    | 2026-11-02 | no    |
-      | Second post         | second-post   | 2026-12-14 | no    |
-      | Unfinished thoughts | unfinished    | 2026-12-20 | yes   |
+      | language | title               | address             | published  | draft |
+      | English  | First post          | first-post          | 2026-11-02 | no    |
+      | Italian  | Primo post          | primo-post          | 2026-11-02 | no    |
+      | Arabic   | المنشور الأول       | al-manshur-al-awwal | 2026-11-02 | no    |
+      | English  | Second post         | second-post         | 2026-12-14 | no    |
+      | English  | Unfinished thoughts | unfinished          | 2026-12-20 | yes   |
 
   Rule: The home page lists every published post, newest first
 

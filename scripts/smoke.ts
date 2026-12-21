@@ -1,19 +1,19 @@
 import { parseArgs } from 'node:util';
-import { loadAbout, loadPosts, publishedPosts } from '../src/content.ts';
+import { loadContent } from '../src/content.ts';
+import { absolute } from '../src/feed.ts';
+import { planSite } from '../src/plan.ts';
+import { BASE_URL } from '../src/site.tsx';
 import {
-  checkAbout,
   checkFeed,
+  checkHeading,
   checkHome,
   checkNotFound,
-  checkPost,
   checkScript,
   checkStylesheet,
   formatCheck,
   type Check,
   type Fetched,
 } from '../src/smoke.ts';
-import { BASE_URL } from '../src/site.tsx';
-import { strings } from '../src/strings/en-GB.ts';
 
 const { values, positionals } = parseArgs({
   options: { bust: { type: 'string' } },
@@ -44,25 +44,45 @@ async function guarded(name: string, run: () => Promise<Check>): Promise<Check> 
   }
 }
 
-const published = publishedPosts(await loadPosts('content'));
-const about = await loadAbout('content');
+const plan = planSite(await loadContent('content'));
 const missing = `/no-such-page-${crypto.randomUUID().slice(0, 8)}/`;
 
-const checks: Check[] = [
-  await guarded('/', async () => checkHome(await get('/'), published)),
-  ...(await Promise.all(
-    published.map((post) =>
-      guarded(`/posts/${post.address}/`, async () =>
-        checkPost(post, await get(`/posts/${post.address}/`)),
-      ),
+const perLanguage = plan.languages.flatMap((page) => [
+  guarded(page.home, async () =>
+    checkHome(await get(page.home), {
+      path: page.home,
+      lang: page.language.locale,
+      dir: page.language.dir,
+      links: page.list.map((listed) => ({ href: listed.path, title: listed.version.title })),
+    }),
+  ),
+  ...page.posts.map((listed) =>
+    guarded(listed.path, async () =>
+      checkHeading(listed.path, await get(listed.path), listed.version.title),
     ),
-  )),
-  await guarded('/about/', async () => checkAbout(await get('/about/'), about)),
-  await guarded('/feed.xml', async () => checkFeed(await get('/feed.xml'), published, BASE_URL)),
+  ),
+  guarded(page.about.path, async () =>
+    checkHeading(page.about.path, await get(page.about.path), page.about.page.title),
+  ),
+  guarded(page.feed, async () =>
+    checkFeed(
+      page.feed,
+      await get(page.feed),
+      page.list.map((listed) => absolute(BASE_URL, listed.path)),
+    ),
+  ),
+]);
+
+const checks: Check[] = [
+  ...(await Promise.all(perLanguage)),
   await guarded('/style.css', async () => checkStylesheet(await get('/style.css'))),
   await guarded('/elements.js', async () => checkScript(await get('/elements.js'))),
   await guarded(missing, async () =>
-    checkNotFound(missing, await get(missing), strings.pageNotFound),
+    checkNotFound(
+      missing,
+      await get(missing),
+      plan.languages.map((page) => page.language.strings.pageNotFound),
+    ),
   ),
 ];
 

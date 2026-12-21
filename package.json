@@ -12,7 +12,7 @@
     "check": "bun check --no-script",
     "fmt": "bun fmt --no-script",
     "lint": "bun lint --no-script src scripts features/steps playwright.config.ts",
-    "e2e": "bun scripts/build.ts --content features/fixtures/content --out .test-site/ltr --dir ltr && bun scripts/build.ts --content features/fixtures/content --out .test-site/rtl --dir rtl && bun --bun bddgen && bun --bun playwright test"
+    "e2e": "bun scripts/build.ts --content features/fixtures/content --out .test-site && bun --bun bddgen && bun --bun playwright test"
   },
   "dependencies": {
     "@preact/signals-core": "1.15.0",
