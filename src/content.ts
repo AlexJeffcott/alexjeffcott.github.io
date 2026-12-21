@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
-import { join } from 'node:path';
-import { markdownToPreact } from './markdown.ts';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { htmlToPreact } from './html.ts';
 import type { Page, Post } from './types.ts';
 
 export type Parsed = { data: Record<string, unknown>; body: string };
@@ -30,7 +31,9 @@ function day(data: Record<string, unknown>, address: string): string {
   throw new Error(`${address}: front matter "published" must be YYYY-MM-DD`);
 }
 
-export function parsePost(address: string, source: string): Post {
+export type ReadSample = (src: string) => string;
+
+export function parsePost(address: string, source: string, readSample: ReadSample): Post {
   const { data, body } = parseFrontMatter(source);
   return {
     address,
@@ -38,13 +41,16 @@ export function parsePost(address: string, source: string): Post {
     published: day(data, address),
     summary: text(data, 'summary', address),
     draft: data.draft === true,
-    body: markdownToPreact(body, address),
+    body: htmlToPreact(body, { source: address, readSample }),
   };
 }
 
-export function parsePage(source: string, name = 'about'): Page {
+export function parsePage(source: string, name: string, readSample: ReadSample): Page {
   const { data, body } = parseFrontMatter(source);
-  return { title: text(data, 'title', name), body: markdownToPreact(body, name) };
+  return {
+    title: text(data, 'title', name),
+    body: htmlToPreact(body, { source: name, readSample }),
+  };
 }
 
 export function publishedPosts(posts: Post[]): Post[] {
@@ -53,16 +59,38 @@ export function publishedPosts(posts: Post[]): Post[] {
     .toSorted((a, b) => b.published.localeCompare(a.published));
 }
 
+export function sampleReader(contentDir: string, fileDir: string, source: string): ReadSample {
+  const root = resolve(contentDir);
+  return (src) => {
+    const path = resolve(fileDir, src);
+    const inside = relative(root, path);
+    if (inside === '' || inside.startsWith('..') || isAbsolute(inside)) {
+      throw new Error(`${source}: code sample "${src}" is outside the content directory`);
+    }
+    return readFileSync(path, 'utf8');
+  };
+}
+
 export async function loadPosts(contentDir: string): Promise<Post[]> {
   const directory = join(contentDir, 'posts');
-  const names = (await readdir(directory)).filter((name) => name.endsWith('.md'));
+  const names = (await readdir(directory)).filter((name) => name.endsWith('.html'));
   return Promise.all(
-    names.map(async (name) =>
-      parsePost(name.slice(0, -3), await Bun.file(join(directory, name)).text()),
-    ),
+    names.map(async (name) => {
+      const address = name.slice(0, -5);
+      return parsePost(
+        address,
+        await Bun.file(join(directory, name)).text(),
+        sampleReader(contentDir, directory, address),
+      );
+    }),
   );
 }
 
 export async function loadAbout(contentDir: string): Promise<Page> {
-  return parsePage(await Bun.file(join(contentDir, 'about.md')).text(), 'about');
+  const path = join(contentDir, 'about.html');
+  return parsePage(
+    await Bun.file(path).text(),
+    'about',
+    sampleReader(contentDir, dirname(path), 'about'),
+  );
 }

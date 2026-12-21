@@ -22,5 +22,6 @@
     "jsxImportSource": "preact",
     "types": ["bun"]
   },
-  "include": ["src", "scripts", "features", "playwright.config.ts"]
+  "include": ["src", "scripts", "features", "playwright.config.ts"],
+  "exclude": ["content", "features/fixtures"]
 }
