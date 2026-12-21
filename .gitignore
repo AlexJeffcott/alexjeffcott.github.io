@@ -1,0 +1,6 @@
+node_modules
+dist
+.test-site
+.features-gen
+test-results
+playwright-report

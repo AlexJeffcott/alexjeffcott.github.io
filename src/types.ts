@@ -1,0 +1,31 @@
+export type Direction = 'ltr' | 'rtl';
+
+export type PostMeta = {
+  address: string;
+  title: string;
+  published: string;
+  summary: string;
+  draft: boolean;
+};
+
+export type Post = PostMeta & { html: string };
+
+export type Page = { title: string; html: string };
+
+export type CurrentPage = 'home' | 'about' | 'post' | 'none';
+
+export type NavItem = { label: string; href: string; current: boolean };
+
+export type LayoutProps = {
+  lang: string;
+  dir: Direction;
+  title: string;
+  stylesheetHref: string;
+  feedHref: string;
+  feedTitle: string;
+  skipLabel: string;
+  navLabel: string;
+  navItems: NavItem[];
+};
+
+export type PostItem = { href: string; title: string; dateTime: string; dateLabel: string };

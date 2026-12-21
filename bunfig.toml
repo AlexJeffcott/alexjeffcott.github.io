@@ -1,0 +1,14 @@
+env = false
+
+[install]
+exact = true
+
+[fmt]
+printWidth = 100
+singleQuote = true
+
+[lint]
+typeAware = true
+
+[test]
+pathIgnorePatterns = [".features-gen/**", "node_modules/**"]
