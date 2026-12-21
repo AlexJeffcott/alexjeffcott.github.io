@@ -85,6 +85,9 @@ export function checkFeed(res: Fetched, published: Post[], baseUrl: string): Che
 export const checkStylesheet = (res: Fetched): Check =>
   verdict('/style.css', statusAndType(res, 200, 'text/css'));
 
+export const checkScript = (res: Fetched): Check =>
+  verdict('/elements.js', statusAndType(res, 200, 'javascript'));
+
 export function checkNotFound(path: string, res: Fetched, message: string): Check {
   const problems: string[] = [];
   if (res.status !== 404) problems.push(`status ${res.status}, expected 404`);

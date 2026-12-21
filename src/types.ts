@@ -23,6 +23,7 @@ export type LayoutProps = {
   dir: Direction;
   title: string;
   stylesheetHref: string;
+  scriptHref: string;
   feedHref: string;
   feedTitle: string;
   skipLabel: string;

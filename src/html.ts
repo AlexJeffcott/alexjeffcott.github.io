@@ -1,5 +1,6 @@
 import { Fragment, h, type ComponentChild, type VNode } from 'preact';
 import { parseFragment, type DefaultTreeAdapterMap } from 'parse5';
+import { strings } from './strings/en-GB.ts';
 
 type Node = DefaultTreeAdapterMap['childNode'];
 type Element = DefaultTreeAdapterMap['element'];
@@ -50,10 +51,20 @@ function codeSample(element: Element, options: HtmlOptions): VNode {
   const slash = src.lastIndexOf('/');
   const extension = dot > slash + 1 ? src.slice(dot + 1) : '';
   const preProps: Record<string, string> = { tabindex: '0' };
+  const copyProps: Record<string, string> = {
+    'data-copied': strings.codeCopied,
+    'data-failed': strings.copyFailed,
+  };
   return h(
-    'pre',
-    preProps,
-    h('code', extension === '' ? null : { class: `language-${extension}` }, text),
+    'copy-code',
+    copyProps,
+    h('button', { type: 'button', hidden: true }, strings.copyCode),
+    h(
+      'pre',
+      preProps,
+      h('code', extension === '' ? null : { class: `language-${extension}` }, text),
+    ),
+    h('span', { role: 'status' }),
   );
 }
 

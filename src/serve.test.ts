@@ -54,6 +54,7 @@ test('a path that climbs out of the root returns 404', async () => {
 test('content types follow the file extension', async () => {
   expect(contentType('a/index.html')).toBe('text/html; charset=utf-8');
   expect(contentType('style.css')).toBe('text/css; charset=utf-8');
+  expect(contentType('elements.js')).toBe('text/javascript; charset=utf-8');
   expect(contentType('feed.xml')).toBe('application/xml; charset=utf-8');
   expect((await fetchSite('/feed.xml')).headers.get('content-type')).toBe(
     'application/xml; charset=utf-8',

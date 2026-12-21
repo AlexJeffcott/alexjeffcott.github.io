@@ -23,6 +23,7 @@ function layoutFor(direction: Direction, current: CurrentPage, pageTitle: string
         ? pageTitle
         : `${pageTitle}${strings.titleSeparator}${strings.siteName}`,
     stylesheetHref: '/style.css',
+    scriptHref: '/elements.js',
     feedHref: '/feed.xml',
     feedTitle: strings.feedTitle,
     skipLabel: strings.skipToContent,

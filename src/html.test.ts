@@ -99,17 +99,20 @@ describe('rejections', () => {
 
 describe('code-sample', () => {
   const sample = (text: string) => () => text;
+  const open =
+    '<copy-code data-copied="Copied" data-failed="Copy failed"><button type="button" hidden>Copy code</button>';
+  const close = '<span role="status"></span></copy-code>';
 
-  test('escapes < and &, strips one trailing newline, adds class and tabindex', () => {
+  test('escapes < and &, strips one trailing newline, adds class, tabindex, a hidden button and a status', () => {
     const out = html('<code-sample src="a/b.ts"></code-sample>', sample('1 < 2 && 3\n\n'));
     expect(out).toBe(
-      '<pre tabindex="0"><code class="language-ts">1 &lt; 2 &amp;&amp; 3\n</code></pre>',
+      `${open}<pre tabindex="0"><code class="language-ts">1 &lt; 2 &amp;&amp; 3\n</code></pre>${close}`,
     );
   });
 
   test('no class without an extension', () => {
     expect(html('<code-sample src="Makefile"></code-sample>', sample('x'))).toBe(
-      '<pre tabindex="0"><code>x</code></pre>',
+      `${open}<pre tabindex="0"><code>x</code></pre>${close}`,
     );
   });
 

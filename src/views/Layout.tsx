@@ -9,6 +9,7 @@ export function Layout(props: LayoutProps & { children: ComponentChildren }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{props.title}</title>
         <link rel="stylesheet" href={props.stylesheetHref} />
+        <script type="module" src={props.scriptHref}></script>
         <link
           rel="alternate"
           type="application/atom+xml"

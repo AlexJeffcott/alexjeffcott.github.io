@@ -6,6 +6,7 @@ import {
   checkHome,
   checkNotFound,
   checkPost,
+  checkScript,
   checkStylesheet,
   formatCheck,
   type Check,
@@ -59,6 +60,7 @@ const checks: Check[] = [
   await guarded('/about/', async () => checkAbout(await get('/about/'), about)),
   await guarded('/feed.xml', async () => checkFeed(await get('/feed.xml'), published, BASE_URL)),
   await guarded('/style.css', async () => checkStylesheet(await get('/style.css'))),
+  await guarded('/elements.js', async () => checkScript(await get('/elements.js'))),
   await guarded(missing, async () =>
     checkNotFound(missing, await get(missing), strings.pageNotFound),
   ),

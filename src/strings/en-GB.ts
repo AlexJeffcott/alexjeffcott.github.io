@@ -15,6 +15,9 @@ export const strings = {
   publishedOn: 'Published on',
   feedTitle: 'Alex Jeffcott: all posts',
   feedLinkLabel: 'Feed',
+  copyCode: 'Copy code',
+  codeCopied: 'Copied',
+  copyFailed: 'Copy failed',
 } as const;
 
 export type Strings = typeof strings;

@@ -1,6 +1,6 @@
 # alexjeffcott.github.io
 
-Personal static site and blog. Bun, TypeScript, Preact rendered to static HTML at build time. No client JavaScript.
+Personal static site and blog. Bun, TypeScript, Preact rendered to static HTML at build time. Every page reads completely without JavaScript. JavaScript only adds behaviour.
 
 ## Commands
 
@@ -18,11 +18,21 @@ Personal static site and blog. Bun, TypeScript, Preact rendered to static HTML a
 
 - `content/posts/<address>.html`: a post. Front matter `title`, `published` (YYYY-MM-DD), `summary`, optional `draft`, then an HTML fragment as the body. The file name is the address.
 - `content/about.html`: the About page, same shape without the post fields.
-- `<code-sample src="path"></code-sample>`: expands at build time to `<pre tabindex="0"><code class="language-<ext>">`, holding the file's text, escaped. The element must be empty. `src` resolves relative to the directory of the file that holds the element (`content/posts/` for posts, `content/` for About) and must stay inside `content/`. Sample files are not linted or type-checked (`tsconfig.json` excludes `content` and `features/fixtures`; `bun run lint` lists its paths).
+- `<code-sample src="path"></code-sample>`: expands at build time to a `<copy-code>` (see Client) around `<pre tabindex="0"><code class="language-<ext>">`, holding the file's text, escaped. The element must be empty. `src` resolves relative to the directory of the file that holds the element (`content/posts/` for posts, `content/` for About) and must stay inside `content/`. Sample files are not linted or type-checked (`tsconfig.json` excludes `content` and `features/fixtures`; `bun run lint` lists its paths).
 - The build refuses: `<script>`, `<style>` (Preact escapes its text, so CSS goes in `public/style.css`), any `on*` attribute, `srcdoc`, a `javascript:` URL in `href`, `src`, `action`, `formaction`, `data` or `xlink:href`, a `<code-sample>` with no `src`, with content, or with a `src` outside `content/`. Comments are dropped.
-- Custom elements (names with a hyphen) pass through with their attributes. There is no JavaScript to define them, so their default `display` is `inline` (set it in `public/style.css`), and they have no ARIA role (add `role`, or put a native element inside).
+- Custom elements (names with a hyphen) pass through with their attributes. One that `src/client/` does not define gets no behaviour. Every custom element has default `display: inline` (set it in `public/style.css`) and no ARIA role (add `role`, or put a native element inside).
 - `features/fixtures/content/`: the content the end-to-end tests build.
 - Strings live in `src/strings/en-GB.ts`. Views in `src/views/` take props and hold no logic.
+
+## Client
+
+Decided (fairledger decision D5). `src/client/elements.ts` is bundled by `bun run build` into `dist/elements.js` (`src/bundle.ts`) and loaded by `<script type="module">` in the head.
+
+- Custom elements use the light DOM. The build writes the markup; JavaScript only adds behaviour to it.
+- Set up in `connectedCallback`; remove listeners and dispose effects in `disconnectedCallback`. Read no children or attributes in the constructor.
+- State is in `signal`s from `@preact/signals-core`; an `effect` updates the DOM.
+- No `innerHTML`, `outerHTML` or `insertAdjacentHTML`. No user-facing string: the build puts labels into the markup from `src/strings/en-GB.ts`.
+- `<copy-code>` wraps every `<code-sample>`: a `hidden` button that the element shows when `navigator.clipboard.writeText` exists, the `<pre>`, and a `role="status"` span that gets the `data-copied` or `data-failed` text.
 
 ## Deploy
 

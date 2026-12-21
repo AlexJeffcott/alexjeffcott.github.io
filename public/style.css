@@ -133,3 +133,37 @@ h2 {
   padding: 1rem;
   border: 1px solid var(--rule);
 }
+
+copy-code {
+  display: block;
+  margin-block: 1rem;
+}
+
+copy-code button:not([hidden]) {
+  display: block;
+  margin-block-end: 0.5rem;
+  margin-inline-start: auto;
+  padding: 0.25rem 0.75rem;
+  background: var(--background);
+  color: var(--link);
+  border: 2px solid var(--link);
+  border-radius: 0.25rem;
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+copy-code button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+copy-code [role='status'] {
+  display: block;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+copy-code pre {
+  margin-block: 0;
+}

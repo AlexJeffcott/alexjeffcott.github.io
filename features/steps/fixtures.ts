@@ -1,5 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, type Response } from '@playwright/test';
+import {
+  expect,
+  type Browser,
+  type BrowserContext,
+  type Page,
+  type Response,
+} from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { test as base, createBdd } from 'playwright-bdd';
 import { loadPosts } from '../../src/content.ts';
 import type { Direction, Post } from '../../src/types.ts';
@@ -23,12 +31,61 @@ export class Visitor {
   direction: Direction = 'ltr';
   scheme: Scheme | undefined;
   response: Response | null = null;
+  clipboard: 'accepting' | 'refusing' | undefined;
   private posts: Post[] | undefined;
+  private readonly extraContexts: BrowserContext[] = [];
 
   constructor(
-    readonly page: Page,
+    public page: Page,
+    private readonly browser: Browser,
     private readonly browserName: string,
   ) {}
+
+  async runWithoutJavaScript(): Promise<void> {
+    const context = await this.browser.newContext({ javaScriptEnabled: false });
+    this.extraContexts.push(context);
+    this.page = await context.newPage();
+  }
+
+  async close(): Promise<void> {
+    for (const context of this.extraContexts) await context.close();
+    this.extraContexts.length = 0;
+  }
+
+  async sampleText(path: string): Promise<string> {
+    const raw = await readFile(join(FIXTURE_CONTENT, 'posts', path), 'utf8');
+    return raw.endsWith('\n') ? raw.slice(0, -1) : raw;
+  }
+
+  async stubClipboard(mode: 'accepting' | 'refusing'): Promise<void> {
+    this.clipboard = mode;
+    await this.page.evaluate((refuse) => {
+      const written: string[] = [];
+      Reflect.set(window, 'writtenToClipboard', written);
+      Object.defineProperty(navigator.clipboard, 'writeText', {
+        configurable: true,
+        value: (text: string) => {
+          if (refuse) return Promise.reject(new DOMException('refused', 'NotAllowedError'));
+          written.push(text);
+          return Promise.resolve();
+        },
+      });
+    }, mode === 'refusing');
+  }
+
+  async writtenToClipboard(): Promise<string[]> {
+    return this.page.evaluate(() => Reflect.get(window, 'writtenToClipboard') as string[]);
+  }
+
+  async focusCopyButton(): Promise<void> {
+    const button = this.page.getByRole('button', { name: 'Copy code' });
+    const limit = 12;
+    for (let presses = 0; presses < limit; presses += 1) {
+      await this.pressTab();
+      if (await button.evaluate((element) => element === document.activeElement)) return;
+    }
+    throw new Error(`The copy button did not receive focus within ${limit} Tab presses`);
+  }
 
   get baseUrl(): string {
     return `http://127.0.0.1:${PORTS[this.direction]}`;
@@ -108,8 +165,10 @@ export class Visitor {
 }
 
 export const test = base.extend<{ visitor: Visitor }>({
-  visitor: async ({ page, browserName }, use) => {
-    await use(new Visitor(page, browserName));
+  visitor: async ({ page, browser, browserName }, use) => {
+    const visitor = new Visitor(page, browser, browserName);
+    await use(visitor);
+    await visitor.close();
   },
 });
 

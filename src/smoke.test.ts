@@ -6,6 +6,7 @@ import {
   checkHome,
   checkNotFound,
   checkPost,
+  checkScript,
   checkStylesheet,
   decode,
   heading,
@@ -94,4 +95,11 @@ test('stylesheet and not found', () => {
     false,
   );
   expect(checkNotFound('/x/', html('<h1>Oops</h1>', 404), 'Page not found').ok).toBe(false);
+});
+
+test('script passes on a javascript content type and fails otherwise', () => {
+  expect(checkScript(html('', 200, 'text/javascript; charset=utf-8')).ok).toBe(true);
+  expect(checkScript(html('', 200, 'application/javascript')).ok).toBe(true);
+  expect(checkScript(html('', 200, 'text/html')).ok).toBe(false);
+  expect(checkScript(html('', 404, 'text/javascript')).ok).toBe(false);
 });

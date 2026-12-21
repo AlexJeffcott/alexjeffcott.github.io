@@ -171,3 +171,41 @@ Then('the next Tab moves focus into the main content', async ({ visitor }) => {
   });
   expect(inside).toBe(true);
 });
+
+Given("the visitor's browser runs no JavaScript", async ({ visitor }) => {
+  await visitor.runWithoutJavaScript();
+});
+
+Then('they see the code sample {string}', async ({ visitor }, path: string) => {
+  const code = visitor.page.locator('main pre code');
+  await expect(code).toBeVisible();
+  expect(await code.textContent()).toBe(await visitor.sampleText(path));
+});
+
+Then('they see no button to copy code', async ({ visitor }) => {
+  await expect(visitor.page.getByRole('button')).toHaveCount(0);
+  await expect(visitor.page.locator('copy-code button')).toBeHidden();
+});
+
+Given('their browser refuses to write to the clipboard', async ({ visitor }) => {
+  await visitor.stubClipboard('refusing');
+});
+
+When('they copy the code sample', async ({ visitor }) => {
+  if (visitor.clipboard === undefined) await visitor.stubClipboard('accepting');
+  await visitor.page.getByRole('button', { name: 'Copy code' }).click();
+});
+
+When('they copy the code sample with the keyboard', async ({ visitor }) => {
+  if (visitor.clipboard === undefined) await visitor.stubClipboard('accepting');
+  await visitor.focusCopyButton();
+  await visitor.page.keyboard.press('Enter');
+});
+
+Then('the text of {string} goes to the clipboard', async ({ visitor }, path: string) => {
+  expect(await visitor.writtenToClipboard()).toEqual([await visitor.sampleText(path)]);
+});
+
+Then('they are told {string}', async ({ visitor }, message: string) => {
+  await expect(visitor.page.getByRole('status')).toHaveText(message);
+});

@@ -2,6 +2,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { loadAbout, loadPosts } from '../src/content.ts';
+import { bundleElements } from '../src/bundle.ts';
 import { buildSite } from '../src/site.tsx';
 import type { Direction } from '../src/types.ts';
 
@@ -32,3 +33,4 @@ for (const [path, content] of files) {
   await Bun.write(target, content);
 }
 await Bun.write(join(out, 'style.css'), Bun.file(join(import.meta.dir, '../public/style.css')));
+await Bun.write(join(out, 'elements.js'), await bundleElements());
