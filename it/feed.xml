@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="it-IT">
+<title>Alex Jeffcott: tutti gli articoli</title>
+<link href="https://alexjeffcott.github.io/it/"/>
+<link rel="self" href="https://alexjeffcott.github.io/it/feed.xml"/>
+<id>https://alexjeffcott.github.io/it/</id>
+<updated>2026-12-21T00:00:00Z</updated>
+<author><name>Alex Jeffcott</name></author>
+<entry xml:lang="it-IT"><title>Articolo segnaposto</title><link href="https://alexjeffcott.github.io/it/posts/segnaposto/"/><id>https://alexjeffcott.github.io/it/posts/segnaposto/</id><updated>2026-12-21T00:00:00Z</updated><summary>Un articolo segnaposto. Mostra che il sito si compila e si carica.</summary></entry>
+</feed>
