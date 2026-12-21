@@ -119,51 +119,35 @@
       function App() {
         return html`
                 <div>
-                    ${
-          !apiKey.value && html`
+                    ${!apiKey.value && html`
                         <div class="error">
                             <p>No API key found! Please enter your Perplexity API key:</p>
                             <input 
                                 type="password" 
-                                onInput=${(e) =>
-            saveApiKey(e.target.value)}
+                                onInput=${(e) => saveApiKey(e.target.value)}
                                 value=${apiKey.value}
                             />
-                        </div>
-                    `
-        }
-                    
+                        </div>`}
+                    <a href='/'>home</a>
                     <h1>Perplexity</h1>
-                            <select value=${depth.value} onChange=${(
-          e,
-        ) => depth.value = e.target.value}>
-            ${
-          Object.keys(depthToModelMap).map((option) =>
-            html`<option value=${option}>${option}</option>`
-          )
-        }
-        </select>
+                      <select value=${depth.value} onChange=${(e) => depth.value = e.target.value}>
+                        ${Object.keys(depthToModelMap).map((option) => html`<option value=${option}>${option}</option>`)}
+                      </select>
                     <textarea 
                         placeholder="Ask your question..."
                         value=${question.value}
-                        onInput=${(e) =>
-          question.value = e.target.value}
-                    ></textarea>
+                        onInput=${(e) => question.value = e.target.value}
+                    >
+                    </textarea>
                     
                     <button onClick=${handleSearch} disabled=${isLoading.value}>
                         ${isLoading.value ? 'Searching...' : 'Search'}
                     </button>
                     
-                    ${
-          error.value && html`<div class="error">${error.value}</div>`
-        }
-                    ${
-          result.value &&
-          html`<div class="result">${result.value}</div>`
-        }
-                </div>
-            `
-      }
+                    ${error.value && html`<div class="error">${error.value}</div>`}
+                    ${result.value && html`<div class="result">${result.value}</div>`}
+                </div>`
+    }
 
       // Check for API key on initial load
       if (!apiKey.value) {

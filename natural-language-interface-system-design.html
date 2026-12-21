@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Natural Language Interface System Design</title>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        line-height: 1.6;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+        color: #333;
+      }
+      
+      img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+        margin: 20px 0;
+      }
+      
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+      }
+      
+      th, td {
+        border: 1px solid #ddd;
+        padding: 12px;
+        text-align: left;
+      }
+      
+      th {
+        background-color: #f5f5f5;
+        font-weight: bold;
+      }
+      
+      code {
+        background-color: #f4f4f4;
+        padding: 2px 4px;
+        border-radius: 3px;
+        font-family: 'Monaco', 'Consolas', monospace;
+      }
+      
+      pre {
+        background-color: #f4f4f4;
+        padding: 16px;
+        border-radius: 6px;
+        overflow-x: auto;
+      }
+      
+      pre code {
+        background: none;
+        padding: 0;
+      }
+      
+      h1, h2, h3, h4 {
+        color: #2c3e50;
+        margin-top: 30px;
+        margin-bottom: 15px;
+      }
+      
+      h1 {
+        border-bottom: 2px solid #3498db;
+        padding-bottom: 10px;
+      }
+      
+      h2 {
+        border-bottom: 1px solid #bdc3c7;
+        padding-bottom: 5px;
+      }
+      
+      ul, ol {
+        padding-left: 25px;
+      }
+      
+      li {
+        margin-bottom: 8px;
+      }
+      
+      a {
+        color: #3498db;
+        text-decoration: none;
+      }
+      
+      a:hover {
+        text-decoration: underline;
+      }
+      
+      section {
+        margin-bottom: 40px;
+      }
+      
+      kbd {
+        background-color: #f7f7f7;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        box-shadow: 0 1px 0 rgba(0,0,0,0.2);
+        color: #333;
+        display: inline-block;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 11px;
+        line-height: 1.4;
+        margin: 0 2px;
+        padding: 1px 4px;
+        text-shadow: 0 1px 0 #fff;
+      }
+    </style>
+  </head>
+  <body>
+
+    <article>
+      <h1>Natural Language Interface System Design</h1>
+<p>Design an AI-powered natural language interface that acts as a copilot for a knowledge and learning platform, allowing users to interact with educational content through conversational queries.</p>
+
+<h3>Real-life examples</h3>
+<ul>
+<li><a href="https://github.com/features/copilot">GitHub Copilot</a></li>
+<li><a href="https://www.notion.so/product/ai">Notion AI</a></li>
+<li><a href="https://www.figma.com/ai/">Figma AI</a></li>
+<li><a href="https://claude.ai/code">Claude Code</a></li>
+<li><a href="https://copilot.microsoft.com/">Microsoft Copilot</a></li>
+</ul>
+
+      <section>
+        <h2>Requirements Exploration</h2>
+
+<h3>What is the core functionality?</h3>
+<ul>
+<li>Query knowledge base articles and learning content through natural language</li>
+<li>Summarize content from the current page/context</li>
+<li>Answer questions about educational material</li>
+<li>Maintain conversation history for reference</li>
+<li>Respect user subscription limits and authentication</li>
+</ul>
+
+<h3>How should the interface be triggered?</h3>
+<p>Hybrid approach: Both a persistent sidebar that can be toggled and contextual activation when users select text or click specific UI elements in the library and question sessions.</p>
+
+<h3>What content should the AI have access to?</h3>
+<p>The system should read DOM content from specific scoped areas (library articles, question banks) and have access to the platform's knowledge base through an in-house MCP server that provides contextual, platform-specific content.</p>
+
+<h3>Does the interface need to work offline?</h3>
+<p>No, this is an AI-powered service that requires real-time communication with LLM APIs (Anthropic). However, conversation history should be cached locally for quick reference.</p>
+
+<h3>What are the authentication requirements?</h3>
+<p>The interface leverages the host application's existing authentication by forwarding cookies, eliminating the need for separate login flows.</p>
+
+<h3>What subscription model should be supported?</h3>
+<p>Initially message-based limits per billing period, with future plans for feature-based tiers (advanced summarization, priority processing, etc.).</p>
+      </section>
+
+      <section>
+        <h2>High-Level Design</h2>
+<p>The main challenge with AI-powered natural language interfaces is balancing real-time responsiveness with the inherent latency of LLM processing, while maintaining context awareness and providing relevant, scoped responses based on the user's current location within the application.</p>
+
+<h3>Key Challenges for AI Natural Language Interface</h3>
+<p>An AI-powered natural language interface for a knowledge platform presents unique architectural challenges:</p>
+<ul>
+<li><strong>Context Awareness:</strong> The AI needs to understand what page/content the user is currently viewing to provide relevant responses.
+<ul>
+<li>Extract DOM content from scoped areas (library, question sessions)</li>
+<li>Maintain context throughout the conversation</li>
+<li>Reset context appropriately when users navigate to different sections</li>
+</ul>
+</li>
+<li><strong>LLM Integration & Latency:</strong> Managing API calls to Anthropic while maintaining good user experience.
+<ul>
+<li>Handle streaming responses for real-time feedback</li>
+<li>Implement proper error handling for API failures</li>
+<li>Cache responses where appropriate to reduce API costs</li>
+</ul>
+</li>
+<li><strong>Subscription & Rate Limiting:</strong> Enforcing usage limits while providing transparent feedback to users.
+<ul>
+<li>Track message quotas per user per billing period</li>
+<li>Graceful degradation when limits are reached</li>
+<li>Real-time quota updates across sessions</li>
+</ul>
+</li>
+<li><strong>Cross-Tab Consistency:</strong> Users may have multiple tabs open in the learning platform.
+<ul>
+<li>Sync conversation state across tabs</li>
+<li>Share subscription quota information</li>
+<li>Coordinate context extraction</li>
+</ul>
+</li>
+</ul>
+<p>Our architecture should elegantly handle these challenges while maintaining a responsive user experience.</p>
+
+<h3>Context Extraction & Management</h3>
+<p>The natural language interface needs to intelligently extract and manage context from the host application. This involves reading DOM content from specific scoped areas and maintaining conversational context throughout the user session.</p>
+<p>Context is extracted in real-time from the current page and stored locally to provide the AI with relevant information. The system distinguishes between different content types (articles, questions, user progress) and formats this information appropriately for the LLM.</p>
+
+<h3>AI Service Layer</h3>
+<p>The AI Service Layer manages communication with the Anthropic API and our in-house MCP server that provides platform-specific context and tools.</p>
+
+<h4>Query Processing</h4>
+<p>When a user submits a query, the system immediately shows the question in the UI while processing begins. This provides instant feedback and maintains conversational flow.</p>
+<p>The query processing pipeline:</p>
+<ol>
+<li><strong>Context Extraction:</strong> Extract relevant DOM content from the current page scope</li>
+<li><strong>Context Assembly:</strong> Combine page context with conversation history and user query</li>
+<li><strong>MCP Server Integration:</strong> Query the in-house MCP server for platform-specific knowledge</li>
+<li><strong>LLM API Call:</strong> Send structured prompt to Anthropic with streaming enabled</li>
+<li><strong>Response Streaming:</strong> Display AI response in real-time as tokens arrive</li>
+<li><strong>Persistence:</strong> Save complete conversation to database for history</li>
+</ol>
+
+<table>
+  <thead>
+    <tr>
+      <th>Query Status</th>
+      <th>Description</th>
+      <th>UI Indicator</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Processing</td>
+      <td>Extracting context and preparing API call</td>
+      <td>Thinking animation</td>
+    </tr>
+    <tr>
+      <td>Streaming</td>
+      <td>Receiving response from LLM API</td>
+      <td>Typing indicator with partial text</td>
+    </tr>
+    <tr>
+      <td>Complete</td>
+      <td>Full response received and saved</td>
+      <td>Static response with timestamp</td>
+    </tr>
+    <tr>
+      <td>Failed</td>
+      <td>API error or quota exceeded</td>
+      <td>Error message with retry option</td>
+    </tr>
+    <tr>
+      <td>Rate Limited</td>
+      <td>User has exceeded subscription quota</td>
+      <td>Upgrade prompt with quota reset time</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4>Real-time Response Streaming</h4>
+<p>To provide the best user experience, responses from the LLM should stream in real-time rather than waiting for the complete response. This is achieved through Server-Sent Events (SSE) or WebSocket connections that stream tokens as they're generated by the Anthropic API.</p>
+
+<h3>Rendering Strategy</h3>
+<p>The natural language interface has specific characteristics that influence the rendering approach:</p>
+<ul>
+<li>Embedded as a sidebar component within an existing application</li>
+<li>Requires real-time interactivity for streaming responses</li>
+<li>Conversations are private and should not be indexed</li>
+<li>Must integrate seamlessly with the host application's rendering strategy</li>
+<li>Needs access to DOM content for context extraction</li>
+</ul>
+<p>Given these requirements, the interface should be rendered client-side (CSR) as a JavaScript component that can be embedded into the host application regardless of the host's rendering strategy.</p>
+
+<h3>Architecture Diagram</h3>
+<p><em>Architecture diagram would show: Sidebar UI → Context Extractor → AI Service Layer → MCP Server + Anthropic API, with bidirectional data flow and local storage for conversations</em></p>
+
+<h4>Component Responsibilities</h4>
+<ul>
+<li><strong>Natural Language Interface (Sidebar)</strong>: The main UI component embedded in the host application
+<ul>
+<li><strong>Chat Interface</strong>: Input field, message history, and streaming response display</li>
+<li><strong>Context Panel</strong>: Shows what content the AI is currently aware of</li>
+<li><strong>Usage Indicator</strong>: Displays current quota usage and subscription status</li>
+</ul>
+</li>
+<li><strong>Context Extractor</strong>: Monitors and extracts relevant content from the host application's DOM
+<ul>
+<li><strong>Scope Detector</strong>: Identifies when users are in library or question session areas</li>
+<li><strong>Content Parser</strong>: Extracts and structures content for AI consumption</li>
+<li><strong>Context Manager</strong>: Maintains conversation context and handles context resets</li>
+</ul>
+</li>
+<li><strong>AI Service Layer</strong>: Manages all AI-related operations
+<ul>
+<li><strong>Query Processor</strong>: Assembles prompts with context and conversation history</li>
+<li><strong>LLM Gateway</strong>: Handles Anthropic API communication and streaming</li>
+<li><strong>MCP Client</strong>: Interfaces with in-house knowledge server</li>
+<li><strong>Response Handler</strong>: Processes and formats AI responses</li>
+</ul>
+</li>
+<li><strong>Storage Manager</strong>: Handles local and remote data persistence
+<ul>
+<li><strong>Conversation Store</strong>: Local caching of conversation history</li>
+<li><strong>Quota Tracker</strong>: Monitors and enforces usage limits</li>
+<li><strong>Sync Service</strong>: Synchronizes data with backend database</li>
+</ul>
+</li>
+<li><strong>Backend Services</strong>: Server-side components
+<ul>
+<li><strong>NLI API Server</strong>: RESTful API for conversation management</li>
+<li><strong>MCP Knowledge Server</strong>: Provides platform-specific context and tools</li>
+<li><strong>Authentication Service</strong>: Validates user sessions from host app</li>
+<li><strong>Subscription Service</strong>: Manages quotas and billing</li>
+</ul>
+</li>
+</ul>
+      </section>
+
+      <section>
+        <h2>Data Model</h2>
+<p>The data model supports AI-powered conversations with context awareness, user subscription management, and conversation persistence.</p>
+
+<h3>TypeScript Interface Definitions</h3>
+<p>The application defines clear TypeScript interfaces for type safety and development clarity:</p>
+
+<pre><code>type Mode = 'learn' | 'practice' | 'teach';
+
+type Assistant = {
+  id: string;
+  label: string;
+  prompt: string;
+  mode: Mode;
+};
+
+type Access = {
+  access: 'full' | 'team' | 'none';
+  remaining: number;
+};
+
+type User = {
+  userEid: string;
+};
+
+type ConversationMeta = {
+  conversationId: string;
+  title: string;
+  mode: Mode;
+};
+
+type InteractionUserMessage = {
+  type: 'text';
+  content: string;
+  role: 'user';
+};
+
+type InteractionAssistantMessage = {
+  type: 'text' | 'status' | 'table' | 'error';
+  content: string;
+  role: 'assistant';
+};
+
+type Interaction = {
+  interactionId: string;
+  messages: Array&lt;InteractionUserMessage | InteractionAssistantMessage&gt;;
+};
+
+type Conversation = {
+  interactions: Interaction[];
+} & ConversationMeta;
+</code></pre>
+
+<h4>Streaming Response Types</h4>
+<p>For real-time AI response streaming, the system defines specialized chunk types:</p>
+
+<pre><code>type UserChunk = {
+  type: 'text';
+  content: string;
+  role: 'user';
+};
+
+type AssistantChunkStart = {
+  type: 'start';
+  role: 'assistant';
+};
+
+type AssistantChunk = {
+  type: 'text' | 'status' | 'table' | 'error';
+  content: string;
+  role: 'assistant';
+};
+
+type AssistantChunkStop = {
+  type: 'stop';
+  success: boolean;
+  role: 'assistant';
+};
+
+type StreamingInteraction = ReadableStream&lt;
+  | InteractionMetaChunk
+  | UserChunk
+  | AssistantChunkStart
+  | AssistantChunk
+  | AssistantChunkStop
+  | StreamEnd
+&gt;;
+</code></pre>
+
+<h3>Database Schema</h3>
+<p>The system uses both client-side storage (IndexedDB) for performance and real-time access, and server-side database for persistence and cross-device synchronization.</p>
+
+<h4>Core Entities</h4>
+
+<h5>User</h5>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Type</th>
+      <th>Description</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>userEid</code></td>
+      <td>String</td>
+      <td>Primary key</td>
+      <td>Single static identifier required; other meta info can be queried dynamically</td>
+    </tr>
+    <tr>
+      <td><code>insertedAt</code></td>
+      <td>DateTime</td>
+      <td>Creation timestamp</td>
+      <td>Helpful for analytics and auditing</td>
+    </tr>
+  </tbody>
+</table>
+
+<h5>Access</h5>
+<p>Handled by the access management system.</p>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Type</th>
+      <th>Description</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>accessId</code></td>
+      <td>UUID</td>
+      <td>Primary key</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>userEid</code></td>
+      <td>String</td>
+      <td>Foreign key to User</td>
+      <td>One user → one/many accesses relationship</td>
+    </tr>
+    <tr>
+      <td><code>accessTier</code></td>
+      <td>Enum</td>
+      <td>'tester', 'quota', 'team', 'full'</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>startDate</code></td>
+      <td>DateTime</td>
+      <td>When access begins</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>expiryDate</code></td>
+      <td>DateTime</td>
+      <td>When access expires</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>quota</code></td>
+      <td>Integer (Optional)</td>
+      <td>How many messages in the current quota</td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+<h5>Usage</h5>
+<p>Accounts for monthly/periodical quota and retains historic data. Initialized when a package is purchased until the quota next refresh date.</p>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Type</th>
+      <th>Description</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>usageId</code></td>
+      <td>UUID</td>
+      <td>Primary key</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>userEid</code></td>
+      <td>String</td>
+      <td>Foreign key to User</td>
+      <td>One user ↔ many usages</td>
+    </tr>
+    <tr>
+      <td><code>billingPeriodStart</code></td>
+      <td>DateTime</td>
+      <td>Start of tracking period</td>
+      <td>Optional fields to update usage by cron jobs, e.g. reset monthly</td>
+    </tr>
+    <tr>
+      <td><code>billingPeriodEnd</code></td>
+      <td>DateTime</td>
+      <td>End of tracking period</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>usedQuota</code></td>
+      <td>Integer</td>
+      <td>Messages used in period</td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+<h5>Conversation</h5>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Type</th>
+      <th>Description</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>conversationId</code></td>
+      <td>UUID</td>
+      <td>Primary key</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>assistant</code></td>
+      <td>Assistant</td>
+      <td>Snapshot of latest assistant metadata</td>
+      <td>Used to inject metadata to conversation</td>
+    </tr>
+    <tr>
+      <td><code>title</code></td>
+      <td>String</td>
+      <td>Conversation title</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>createdAt</code></td>
+      <td>DateTime</td>
+      <td>Creation timestamp</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>lastUpdated</code></td>
+      <td>DateTime</td>
+      <td>Last activity timestamp</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>isDeleted</code></td>
+      <td>Boolean</td>
+      <td>Soft delete flag</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>interactions</code></td>
+      <td>Interaction[]</td>
+      <td>Array of interactions</td>
+      <td>Contains "hard copies" of interactions</td>
+    </tr>
+  </tbody>
+</table>
+
+<h5>ConversationMembership</h5>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Type</th>
+      <th>Description</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>conversationMembershipId</code></td>
+      <td>UUID</td>
+      <td>Primary key</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>conversationId</code></td>
+      <td>UUID</td>
+      <td>Foreign key to Conversation</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>userEid</code></td>
+      <td>String</td>
+      <td>Foreign key to User</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>accessLevel</code></td>
+      <td>Enum</td>
+      <td>'alpha', 'beta', 'omega'</td>
+      <td>TBD whether action- or role-based etc.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h5>Interaction</h5>
+<p>Lives inside Conversation. Contains related messages grouped together.</p>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Type</th>
+      <th>Description</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>interactionId</code></td>
+      <td>UUID</td>
+      <td>Primary key</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>messages</code></td>
+      <td>Message[]</td>
+      <td>Messages included in this interaction</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>createdAt</code></td>
+      <td>DateTime</td>
+      <td>Creation timestamp</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>lastUpdated</code></td>
+      <td>DateTime</td>
+      <td>Last activity timestamp</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>summary</code></td>
+      <td>String</td>
+      <td>Summarizes the messages in this interaction</td>
+      <td>For later summary, titling or context of long conversations</td>
+    </tr>
+    <tr>
+      <td><code>createdBy</code></td>
+      <td>String</td>
+      <td>Foreign key to User</td>
+      <td>Initiator of this interaction</td>
+    </tr>
+    <tr>
+      <td><code>context</code></td>
+      <td>String</td>
+      <td>Context information</td>
+      <td>Describing whatever we think matters to the LLM or the MCP</td>
+    </tr>
+  </tbody>
+</table>
+
+<h5>Message</h5>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Type</th>
+      <th>Description</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>messageId</code></td>
+      <td>UUID</td>
+      <td>Primary key</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>role</code></td>
+      <td>Enum</td>
+      <td>'user', 'assistant'</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>content</code></td>
+      <td>Text</td>
+      <td>Message content</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>createdAt</code></td>
+      <td>DateTime</td>
+      <td>Creation timestamp</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>type</code></td>
+      <td>Enum</td>
+      <td>'text', 'table', …</td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+<h5>ContextAsset</h5>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Type</th>
+      <th>Description</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>assetId</code></td>
+      <td>UUID</td>
+      <td>Primary key</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>type</code></td>
+      <td>Enum</td>
+      <td>'question', 'article', 'media'</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>content</code></td>
+      <td>Text/Ref</td>
+      <td>Content or reference</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>metadata</code></td>
+      <td>JSON</td>
+      <td>Additional properties</td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+<h5>Quota</h5>
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Type</th>
+      <th>Description</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>quotaId</code></td>
+      <td>UUID</td>
+      <td>Primary key</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>accessId</code></td>
+      <td>UUID</td>
+      <td>Foreign key to Access</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>quotaType</code></td>
+      <td>Enum</td>
+      <td>'one-time', 'recurring', 'unlimited'</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>recurringPeriod</code></td>
+      <td>Enum</td>
+      <td>null, 'daily', 'weekly', 'monthly'</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>messageLimit</code></td>
+      <td>Integer</td>
+      <td>Messages per period (or total for one-time)</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>startDate</code></td>
+      <td>DateTime</td>
+      <td>When quota begins</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>expiryDate</code></td>
+      <td>DateTime</td>
+      <td>When quota expires</td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+<h4>API Endpoints</h4>
+<p>The system exposes RESTful API endpoints for conversation management:</p>
+
+<pre><code>// List user's conversations
+GET /conversations/:user_eid
+→ Promise&lt;Resp&lt;ConversationMeta[]&gt;&gt;
+
+// Create new conversation
+POST /conversations/:user_eid/conversation
+→ Promise&lt;Resp&lt;ConversationMeta&gt;&gt;
+
+// Fetch specific conversation with full history
+GET /conversations/:user_eid/conversation/:conversation_id
+→ Promise&lt;Resp&lt;Conversation&gt;&gt;
+
+// Delete conversation
+DELETE /conversations/:user_eid/conversation/:conversation_id
+→ Promise&lt;Resp&lt;Record&lt;never, never&gt;&gt;&gt;
+
+// Create new interaction (streaming response)
+POST /conversations/:user_eid/conversation/:conversation_id/interaction
+→ StreamingResp&lt;StreamingInteraction&gt;
+
+// Fetch available assistants
+GET /conversations/:user_eid/assistants
+→ Promise&lt;Assistant[]&gt;
+</code></pre>
+
+<h4>Response Types</h4>
+<p>All API responses follow a consistent structure:</p>
+
+<pre><code>type Resp&lt;T&gt; = 
+  | { data: T & Access & User; error: null; }
+  | { data: null; error: string; };
+
+type StreamingResp&lt;T&gt; = 
+  | { data: T; error: null; }
+  | { data: null; error: string; };
+</code></pre>
+
+<h3>Client-Side State Management</h3>
+<p>The application maintains comprehensive client-side state for optimal user experience:</p>
+
+<pre><code>type State = {
+  assistants: Assistant[];
+  mode: Mode;
+  assistantId?: string;
+  userEid: string;
+  stage: string;
+  status: 'initial' | 'errored' | 'ready' | 'loading';
+  error: string | undefined;
+  access: 'full' | 'team' | 'none';
+  remaining: number;
+  conversations: ConversationMeta[];
+  conversationId?: string;
+  conversationTitle: string;
+  conversation?: Conversation;
+  inFlightInteraction?: Array&lt;InteractionUserMessage | InteractionAssistantMessage&gt;;
+  inFlightInteractionId?: string;
+  textInput: string;
+};
+</code></pre>
+
+<h4>State Actions</h4>
+<p>The state management system provides actions for all user interactions:</p>
+
+<pre><code>type Actions = {
+  setMode: (mode: State['mode']) =&gt; void;
+  setAssistantId: (assistantId: State['assistantId']) =&gt; void;
+  setStatus: (status: State['status']) =&gt; void;
+  setError: (error: State['error']) =&gt; void;
+  setAccess: (access: State['access']) =&gt; void;
+  setRemaining: (remaining: State['remaining']) =&gt; void;
+  setTextInput: (textInput: State['textInput']) =&gt; void;
+  setConversation: () =&gt; void;
+  init: (args: { userEid?: State['userEid']; stage?: State['stage'] }) =&gt; void;
+  setConversationId: (conversationId: State['conversationId']) =&gt; void;
+  deleteConversation: (conversationId: string) =&gt; void;
+  createConversation: () =&gt; void;
+  createInteraction: (opts?: Opts) =&gt; void;
+};
+</code></pre>
+
+<h4>Configuration Options</h4>
+<p>The system supports flexible configuration for different AI providers and behaviors:</p>
+
+<pre><code>type Opts = {
+  format?: string;
+  model?: string;
+  temperature?: number;
+  maxTokens?: number;
+  provider?: 'openai' | 'anthropic' | 'mock';
+  messageHistoryOverride?: Interaction[];
+  agentic?: boolean;
+  promptOverrides?: string[];
+  [key: string]: unknown;
+};
+</code></pre>
+
+<h3>Ephemeral State</h3>
+<p>State that doesn't require persistence and is acceptable to lose on page refresh:</p>
+<ul>
+<li><strong>Current query input</strong>: Text the user is currently typing (persisted as <code>DraftQuery</code> only after debounce)</li>
+<li><strong>Sidebar visibility</strong>: Whether the interface is currently expanded or collapsed</li>
+<li><strong>Streaming response state</strong>: Partial AI response currently being streamed</li>
+<li><strong>Context extraction status</strong>: Whether context is currently being extracted from the page</li>
+<li><strong>Connection status</strong>: Real-time connection health to backend services</li>
+<li><strong>Current context preview</strong>: What content the AI can currently see (for transparency)</li>
+</ul>
+
+<h3>Data Synchronization Strategy</h3>
+<p>The system uses a hybrid approach for data management:</p>
+<ul>
+<li><strong>Immediate local storage</strong>: All user queries and AI responses are immediately stored in IndexedDB for instant access</li>
+<li><strong>Background sync</strong>: Conversations are synchronized to the server database in the background for persistence and cross-device access</li>
+<li><strong>Quota real-time updates</strong>: Usage quotas are updated on the server with each API call and reflected in real-time to the client</li>
+<li><strong>Context caching</strong>: Extracted page content is cached locally to avoid re-processing the same content</li>
+</ul>
+      </section>
+
+      <section>
+        <h2>API Interfaces</h2>
+<p>The natural language interface requires several API endpoints and integrations:</p>
+<ul>
+<li>Query processing and AI response generation</li>
+<li>Conversation management and history</li>
+<li>Context extraction and management</li>
+<li>User authentication and session validation</li>
+<li>Subscription and quota management</li>
+<li>MCP server integration for platform-specific tools</li>
+</ul>
+
+<h3>Query Processing API</h3>
+<p><strong>POST /api/conversations/{conversationId}/query</strong></p>
+<p>Processes a user query with context and returns an AI response.</p>
+<pre><code>// Request
+{
+  "query": "What is the main concept in this article?",
+  "context": {
+    "page_url": "/library/machine-learning-basics",
+    "content_type": "article", 
+    "extracted_content": {
+      "title": "Machine Learning Basics",
+      "sections": [...],
+      "key_concepts": [...]
+    }
+  },
+  "conversation_history": [...]
+}
+
+// Response (Server-Sent Events)
+data: {"type": "token", "content": "The"}
+data: {"type": "token", "content": " main"}
+data: {"type": "token", "content": " concept..."}
+data: {"type": "complete", "message_id": "msg_123"}
+</code></pre>
+
+<p>Process flow:</p>
+<ol>
+<li>Validate user session and check quota limits</li>
+<li>Store user query in conversation history</li>
+<li>Query MCP server for additional platform context</li>
+<li>Assemble prompt with context and send to Anthropic API</li>
+<li>Stream response tokens back to client</li>
+<li>Store complete response and update usage metrics</li>
+</ol>
+
+<h3>MCP Server Integration</h3>
+<p><strong>POST /mcp/knowledge/query</strong></p>
+<p>Internal API for querying the platform's knowledge base and tools.</p>
+<pre><code>// Request to MCP Server
+{
+  "tools": ["search_articles", "get_question_bank", "user_progress"],
+  "context": {
+    "user_id": "user_123",
+    "current_location": "/library/machine-learning-basics",
+    "query_intent": "explanation"
+  },
+  "query": "What are the prerequisites for this topic?"
+}
+
+// Response from MCP Server
+{
+  "results": {
+    "related_articles": [...],
+    "prerequisite_topics": [...],
+    "user_progress_context": {...}
+  },
+  "tools_used": ["search_articles", "user_progress"]
+}
+</code></pre>
+
+<p>The MCP server provides platform-specific tools and knowledge:</p>
+<ul>
+<li><strong>search_articles</strong>: Find relevant articles in the knowledge base</li>
+<li><strong>get_question_bank</strong>: Access related practice questions</li>
+<li><strong>user_progress</strong>: Get user's learning progress and history</li>
+<li><strong>content_recommendations</strong>: Suggest next learning steps</li>
+</ul>
+
+        <h3>Real-time Events</h3>
+<p>The system uses Server-Sent Events for real-time communication:</p>
+        <pre><code>// Connection endpoint
+GET /api/conversations/{conversationId}/stream
+
+// Event types
+{
+  "event": "quota_update",
+  "data": {
+    "remaining_messages": 45,
+    "reset_date": "2024-02-01T00:00:00Z"
+  }
+}
+
+{
+  "event": "context_change", 
+  "data": {
+    "new_scope": "question_session",
+    "extracted_content": {...}
+  }
+}</code></pre>
+<p>Key real-time events:</p>
+
+<h4>quota_update Event</h4>
+<p>Sent when user's quota usage changes, ensuring real-time quota awareness across all tabs.</p>
+<pre><code>
+{
+  "event": "quota_update",
+  "data": {
+    "user_id": "user_123",
+    "remaining_messages": 42,
+    "total_limit": 100,
+    "reset_date": "2024-02-01T00:00:00Z",
+    "current_tier": "pro"
+  }
+}
+</code></pre>
+
+<h4>context_change Event</h4>
+<p>Triggered when the user navigates to a different scope within the application (e.g., from library to question session).</p>
+<pre><code>
+{
+  "event": "context_change",
+  "data": {
+    "previous_scope": "library",
+    "new_scope": "question_session", 
+    "should_reset_conversation": true,
+    "available_tools": ["question_bank", "progress_tracker"]
+  }
+}
+</code></pre>
+
+<h4>response_complete Event</h4>
+<p>Indicates that an AI response has been fully generated and saved.</p>
+<pre><code>
+{
+  "event": "response_complete",
+  "data": {
+    "message_id": "msg_456",
+    "conversation_id": "conv_123",
+    "token_count": 150,
+    "processing_time_ms": 2340
+  }
+}
+</code></pre>
+
+<h3>Authentication & Session Management</h3>
+<p><strong>GET /api/auth/validate</strong></p>
+<p>Validates user session using cookies from the host application.</p>
+<pre><code>
+// Request headers include cookies from host app
+Cookie: session_token=abc123; user_id=user_123
+
+// Response
+{
+  "valid": true,
+  "user": {
+    "id": "user_123",
+    "subscription_tier": "pro",
+    "permissions": ["nlp_interface", "advanced_context"]
+  },
+  "quota": {
+    "remaining_messages": 85,
+    "reset_date": "2024-02-01T00:00:00Z"
+  }
+}
+</code></pre>
+
+<h3>Conversation Management</h3>
+<p><strong>GET /api/conversations</strong> - List user's conversation history</p>
+<pre><code>
+// Response
+{
+  "conversations": [
+    {
+      "id": "conv_123",
+      "title": "Machine Learning Questions", 
+      "context_scope": "library",
+      "last_message_at": "2024-01-15T10:30:00Z",
+      "message_count": 8
+    }
+  ],
+  "total": 25,
+  "has_more": true
+}
+</code></pre>
+
+<p><strong>POST /api/conversations</strong> - Create new conversation with initial context</p>
+<pre><code>
+// Request
+{
+  "initial_context": {
+    "page_url": "/library/neural-networks",
+    "content_type": "article",
+    "extracted_content": {...}
+  }
+}
+
+// Response  
+{
+  "conversation_id": "conv_456",
+  "title": "Neural Networks Discussion",
+  "created_at": "2024-01-15T11:00:00Z"
+}
+</code></pre>
+      </section>
+
+      <section>
+        <h2>Optimisations</h2>
+<h3>Client DB</h3>
+<p><strong>Note:</strong> Client-side storage adds significant complexity and may not be necessary for the initial implementation. Without clear evidence of performance issues or specific user requirements for offline functionality, a simpler server-only approach is recommended for the MVP. The benefits of client-side storage should be validated against real user needs before implementing this additional complexity.</p>
+
+<h4>Deciding on Client-Side Storage</h4>
+<p>There are a few ways of storing data on the client: Cookies, Web Storage, and IndexedDB. Refer to the quiz question for a <a href="https://www.greatfrontend.com/questions/quiz/describe-the-difference-between-a-cookie-sessionstorage-and-localstorage">comparison between cookies and Web Storage mechanisms</a>.</p>
+<p>Cookies is out of the question due to the extremely small capacity (4kb per domain). <code>localStorage</code> (one of the Web Storages) is not well-suited because it doesn't support structured data, which is essential for non-trivial applications like chat.</p>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API">IndexedDB</a> is our best choice here, which is a low-level API for client-side storage of significant amounts of <strong>structured data</strong>, including files/blobs. Other useful features include database indexes, tables, cursors, transactions, mostly over asynchronous APIs.</p>
+
+<h4>Syncing Accross Tabs</h4>
+<p>Since IndexedDB is a client-side storage mechanism, the data is accessible across tabs and it solves the "users should see the same messages in the application on different tabs in the same browser." scenario outlined at the top.</p>
+<p>However, browsers tabs are not aware of <code>IndexedDB</code> data changes in other tabs. To inform the other tabs about changes in the database, use the <a href="https://developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel"><code>BroadcastChannel</code></a> which allows communication between different windows/tabs/frames of the same origin.</p>
+
+      <h4>Syncing the Client DB with the Server</h4>
+<p>Bidirectional syncing of messages between the client and server is complex.</p>
+<ul>
+<li><strong>Out-of-order messages</strong>: There is no guarantee that messages are received in the order they are sent. Should out-of-order messages be inserted in between existing messages according to timestamp or should they always be appended at the bottom of the conversation?</li>
+<li><strong>Fetching new messages</strong>: The client needs to tell the server when the last update was (could be the last message received, or the timestamp it last pulled from the server) and the server figures out what messages have not been sent to the client and send them.</li>
+<li><strong>Sending out pending messages</strong>: Messages sent while the application is offline should be stored in a pending outgoing messages queue and sent out when the application goes online.</li>
+</ul>
+
+<h4>Other Issues</h4>
+<ul>
+<li>Unsupported environments like private/incognito mode on Firefox and Safari.</li>
+<li>Storage limits.</li>
+<li>Errors initializing/opening the database.</li>
+<li>IndexedDB comes with a number of <a href="https://gist.github.com/pesterhazy/4de96193af89a6dd5ce682ce2adff49a">problems, bugs and oddities</a>.</li>
+<li><a href="https://web.dev/indexeddb-best-practices/">Best Practices for Using IndexedDB</a></li>
+</ul>
+
+<h3>Real-Time Updates</h3>
+<p>Real-time messaging means that recipients of the messages receive new messages instantly (or near instantly) without them having to reboot the application/refresh the page or manually trigger a button to fetch new messages.</p>
+<p>The few ways of implementing real-time messaging:</p>
+<ul>
+<li>Short Polling (or Regular Polling)</li>
+<li>Long Polling</li>
+<li>Web Sockets</li>
+</ul>
+<p><strong>In Progress</strong>: Evaluate the pros and cons of each real-time mechanism. Web Sockets is the modern choice and the mechanism used by most chat apps.</p>
+
+<p>Reference: <a href="https://ably.com/blog/websockets-vs-long-polling">WebSockets vs Long Polling</a></p>
+
+      <h3>Network</h3>
+<p>Connection failure is extremely common as users could be using chat applications while on transport and going in and out of poor connectivity areas. Messages could fail to send out, along with other issues:</p>
+<ul>
+<li><strong>Offline Usage</strong>: The application should detect if the device is offline and not attempt to send messages if so. The messages should be added to the <code>SendMessageRequest</code>s table.</li>
+<li><strong>Failures</strong>: Failed outgoing messages should be retried using exponential backoff.
+<ul>
+<li>Display an error message if after X number of retries the messages weren't successfully delivered.</li>
+</ul>
+</li>
+<li><strong>Batching</strong>: Outgoing messages could be batched and sent as a single message if messages are sent in quick succession (within a few seconds). The application can detect if the user is still typing after their last sent message and perhaps wait for the next message to be completed before making the request (similar to debouncing). This batching logic is best implemented within the Message Scheduler.</li>
+<li><strong>Out-of-order</strong>: If we send each messages in a separate request, there is no guarantee that the messages reaches the server in the order they were being sent from the client. However, sequentially sending messages is also less than ideal. Batching helps to mitigate this problem by sending multiple messages in one payload but also maintaining the order.</li>
+<li><strong>Disconnection</strong>: App should automatically attempt reconnection after a disconnection without the user having to refresh the page.</li>
+</ul>
+
+      <h3>Performance</h3>
+<ul>
+<li>Lazy load components that aren't needed for initial load (e.g. emoji picker, any popovers/modals).</li>
+<li>Leverage windowing/virtualization for long list of messages within a conversation.</li>
+</ul>
+<h3>a11y</h3>
+<p>Implement basic keyboard shortcuts:</p>
+<ul>
+<li>Message composer
+<ul>
+<li>Enter to send a message.</li>
+<li>Shift + Enter to add new lines within a message.</li>
+</ul>
+</li>
+<li>Between conversations
+<ul>
+<li>Shortcut to focus on the search bar.</li>
+<li><kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Up</kbd>/<kbd>Down</kbd> to traverse between
+conversations.</li>
+<li>On certain desktop clients, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + number brings you to the n<sup>th</sup> conversation in your list of conversation.</li>
+</ul>
+</li>
+</ul>
+
+<h3>Offline Suppoprt?</h3>
+<p>The application can be built as a Progressive Web Application (PWA) which uses service workers to cache assets (HTML/JS/CSS) so that the application has both the code and data required to be used offline.</p>
+<p>Using PWAs also allow for browser notifications which is useful for informing the user that there's a new message even when the tab is not in focus/visible.</p>
+
+      <h3>UX</h3>
+<h4>Maintaining Scroll Position</h4>
+<p>Scroll position is a tricky issue to deal with in messaging apps due to the possibility of new messages being added to the list above and below.</p>
+<p>Scroll position should be:</p>
+<ol>
+<li>Kept to the bottom of the message list when new messages come in and the scroll position is already at the bottom of the list. This is the default scenario for most situations.</li>
+<li>Maintained when the scroll position is not at the bottom such that the currently visible contents are still visible. Scrolling up to read the older chat messages scroll position should be maintained and current visible elements should not move even though more DOM elements will be added to the top. The application can calculate the current scroll offset, the height of the new elements to be appended, and modify the scroll height to add in the new elements height.</li>
+</ol>
+<p>The following are events that can change potentially change the (scroll/client) height:</p>
+<ul>
+<li>New messages inserted below (when receiving new messages).</li>
+<li>New messages inserted above (when searching for history).</li>
+<li>Window resizing.</li>
+<li>Media loading completely that has a different height from the loading placeholder.
+<ul>
+<li>Avoid this issue by using a fixed height placeholder and rendering the media within that element.</li>
+</ul>
+</li>
+<li>Page zoom changes.</li>
+</ul>
+<p>The scroll positions should be maintained (either at the bottom or showing the same contents) depending on the scenarios listed above. We could also add a "Scroll to Bottom" button that's visible when the user has scrolled upwards within the conversation messages.</li>
+</p>
+
+      <h3>Stale Clients</h3>
+<p>For extremely stale clients, they will have to download the entire list of absent messages since the last sync which can be huge. This leads to a significant delay between starting up the application and being able to use it. Few will enjoy the process of waiting for tens of thousands of messages to be fetched and inserted into the client database before they can use the app.</p>
+<p>A plausible approach is to treat it as a fresh load/existing data in the database as non-existent and do a complete sync with the server, only fetching the latest N messages of the latest M conversations.</p>
+
+        <h3>Taking Things Further</h3>
+<p>These features won't be discussed in this solution but if time permits you might want to discuss them with your interviewer.</p>
+<ul>
+<li>Searching (Use a hybrid of both online and offline search)</li>
+<li>i18n</li>
+<li>End-to-end encryption
+<ul>
+<li><a href="https://www.youtube.com/watch?v=-IXJ7Q01gpY">Challenges of E2E Encryption in Facebook Messenger</a></li>
+</ul>
+</li>
+<li>Delivery/read receipts</li>
+<li>Offline/optimistic reads</li>
+<li>Reactions</li>
+<li>Typing indicator</li>
+<li>Disappearing messages</li>
+<li>Notifications</li>
+</ul>
+      </section>
+
+      <section>
+        <h2>Further Reading</h2>
+<ul>
+<li>Facebook &amp; Messenger
+<ul>
+<li><a href="https://engineering.fb.com/2022/07/26/web/launching-instagram-messaging-on-desktop/">Launching Instagram Messaging on desktop</a></li>
+<li><a href="https://www.facebook.com/notes/10158791547142200/">Building Facebook Messenger</a></li>
+<li><a href="https://intuitiveexplanations.com/tech/messenger">Reverse engineering the Facebook Messenger API</a></li>
+<li><a href="https://softwareengineeringdaily.com/2020/03/31/facebook-messenger-engineering-with-mohsen-agsen/">Facebook Messenger Engineering with Mohsen Agsen</a></li>
+<li><a href="https://www.youtube.com/watch?v=ulVLD2yzCrc">F8 2019: Facebook: Lighter, Faster, Simpler Messenger</a></li>
+<li><a href="https://www.youtube.com/watch?v=ODkEWsO5I30">Building Real Time Infrastructure at Facebook - Facebook - SRECon2017</a></li>
+<li><a href="https://www.youtube.com/watch?v=F7UWvflUZoc">Facebook Messenger RTC – The Challenges and Opportunities of Scale</a></li>
+<li><a href="https://engineering.fb.com/2014/10/09/production-engineering/building-mobile-first-infrastructure-for-messenger/">Building Mobile-First Infrastructure for Messenger</a></li>
+<li><a href="https://www.youtube.com/watch?v=eADBCKKf8PA">MySQL for Message - @Scale 2014 - Data</a></li>
+<li><a href="https://engineering.fb.com/2020/03/02/data-infrastructure/messenger/">Project LightSpeed: Rewriting the Messenger codebase for a faster, smaller, and simpler messaging app</a></li>
+</ul>
+</li>
+<li>Slack
+<ul>
+<li><a href="https://slack.engineering/managing-focus-transitions-in-slack/">Managing Focus Transitions in Slack</a></li>
+<li><a href="https://slack.engineering/gantry-slacks-fast-booting-frontend-framework/">Gantry: Slack’s Fast-booting Frontend Framework</a></li>
+<li><a href="https://slack.engineering/making-slack-faster-by-being-lazy/" >Making Slack Faster By Being Lazy</a></li>
+<li><a href="https://slack.engineering/making-slack-faster-by-being-lazy-part-2/">Making Slack Faster By Being Lazy: Part 2</a></li>
+<li><a href="https://slack.engineering/getting-to-slack-faster-with-incremental-boot/">Getting to Slack faster with incremental boot</a></li>
+            <li><a href="https://slack.engineering/service-workers-at-slack-our-quest-for-faster-boot-times-and-offline-support/">Service Workers at Slack: Our Quest for Faster Boot Times and Offline Support</a></li>
+<li><a href="https://slack.engineering/localizing-slack/">Localizing Slack</a></li>
+</ul>
+</li>
+<li>Airbnb
+<ul>
+<li><a href="https://medium.com/airbnb-engineering/messaging-sync-scaling-mobile-messaging-at-airbnb-659142036f06">Messaging Sync — Scaling Mobile Messaging at Airbnb</a></li>
+</ul>
+</li>
+</ul>
+      </section>
+    </article>
+  </body>
+</html>
