@@ -5,7 +5,7 @@
   --text: #1c1b19;
   --muted: #696560;
   --rule: #e3e0da;
-  --accent: #2a5bab;
+  --accent: #a3401c;
   --font-text: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif;
   --font-code:
     ui-monospace, 'SF Mono', SFMono-Regular, Menlo, 'Cascadia Mono', Consolas, 'Liberation Mono',
@@ -21,7 +21,7 @@
     --text: #e8e5df;
     --muted: #a09b93;
     --rule: #353330;
-    --accent: #8fb2ec;
+    --accent: #ec9a76;
   }
 
   body {
@@ -65,14 +65,15 @@ body {
 }
 
 a {
-  color: var(--accent);
-  text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-  text-underline-offset: 0.2em;
+  color: var(--text);
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.18em;
 }
 
 a:hover {
-  text-decoration-color: currentColor;
+  color: var(--accent);
+  text-decoration-thickness: 0.12em;
 }
 
 :focus-visible {
@@ -85,7 +86,8 @@ main:focus {
   outline: none;
 }
 
-.skip-link {
+.skip-link,
+.skip-link:hover {
   position: absolute;
   inset-block-start: -4rem;
   inset-inline-start: var(--gutter);
@@ -127,7 +129,7 @@ nav a[aria-current='page'] {
 
 nav a[aria-current='page'] {
   text-decoration: underline;
-  text-decoration-color: var(--rule);
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.4em;
 }
@@ -201,14 +203,12 @@ article > h1 {
 }
 
 .posts a {
-  color: var(--text);
   font-size: 1.125em;
-  text-decoration-color: transparent;
+  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .posts a:hover {
-  color: var(--accent);
-  text-decoration-color: currentColor;
+  text-decoration-color: var(--accent);
 }
 
 .posts time {
