@@ -18,3 +18,13 @@ Feature: Reading in either direction
       | right-to-left | post "First post"      | right |
       | right-to-left | about page             | right |
       | right-to-left | page-not-found page    | right |
+
+  Scenario Outline: Code reads left to right in either direction
+    Given the site is built in <direction> direction
+    When a visitor opens the post "First post"
+    Then the code sample and the inline code read left to right
+
+    Examples:
+      | direction     |
+      | left-to-right |
+      | right-to-left |

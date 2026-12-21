@@ -29,3 +29,18 @@ Feature: Accessible pages
     Then the focused element is a visible link to the main content
     When they press Enter
     Then the next Tab moves focus into the main content
+
+  Scenario Outline: A narrow screen needs no sideways scrolling
+    Given the site is built in <direction> direction
+    And the visitor's screen is 320 pixels wide
+    When a visitor opens the <page>
+    Then the page does not scroll sideways
+
+    Examples:
+      | direction     | page                |
+      | left-to-right | home page           |
+      | left-to-right | post "First post"   |
+      | left-to-right | about page          |
+      | left-to-right | page-not-found page |
+      | right-to-left | home page           |
+      | right-to-left | post "First post"   |

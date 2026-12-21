@@ -12,6 +12,10 @@ Given("the visitor's system prefers the {word} colour scheme", ({ visitor }, sch
   visitor.scheme = scheme as Scheme;
 });
 
+Given("the visitor's screen is {int} pixels wide", async ({ visitor }, width: number) => {
+  await visitor.page.setViewportSize({ width, height: 640 });
+});
+
 Given('the site has these posts:', async ({ visitor }, table: DataTable) => {
   const posts = await visitor.fixturePosts();
   const rows = table.hashes();
@@ -145,6 +149,20 @@ Then(
 
 Then('an automated check finds no WCAG 2.2 AA violations', async ({ visitor }) => {
   expect(await visitor.accessibilityViolations()).toEqual([]);
+});
+
+Then('the page does not scroll sideways', async ({ visitor }) => {
+  const overflow = await visitor.page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+});
+
+Then('the code sample and the inline code read left to right', async ({ visitor }) => {
+  const main = visitor.page.getByRole('main');
+  for (const code of [main.locator('pre').first(), main.locator('p code').first()]) {
+    await expect(code).toHaveCSS('direction', 'ltr');
+  }
 });
 
 When('they press Tab once', async ({ visitor }) => {

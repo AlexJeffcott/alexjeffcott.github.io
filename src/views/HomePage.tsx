@@ -13,7 +13,7 @@ export function HomePage({ layout, heading, postsHeading, emptyLabel, items }: P
   return (
     <Layout {...layout}>
       <h1>{heading}</h1>
-      <h2>{postsHeading}</h2>
+      <h2 class="label">{postsHeading}</h2>
       {items.length === 0 ? (
         <p>{emptyLabel}</p>
       ) : (
