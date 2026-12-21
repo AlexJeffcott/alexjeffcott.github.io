@@ -14,12 +14,12 @@ type Props = {
 export function PostPage({ layout, heading, publishedLabel, dateTime, dateLabel, body }: Props) {
   return (
     <Layout {...layout}>
-      <article>
+      <article class="body">
         <h1>{heading}</h1>
         <p class="meta">
           {publishedLabel} <time datetime={dateTime}>{dateLabel}</time>
         </p>
-        <div class="body">{body}</div>
+        {body}
       </article>
     </Layout>
   );

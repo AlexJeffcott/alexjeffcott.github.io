@@ -8,6 +8,15 @@ export function Layout(props: LayoutProps & { children: ComponentChildren }) {
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{props.title}</title>
+        <meta name="author" content={props.author} />
+        {props.description === undefined ? null : (
+          <meta name="description" content={props.description} />
+        )}
+        <meta property="og:title" content={props.pageTitle} />
+        <meta property="og:site_name" content={props.siteName} />
+        {props.publishedTime === undefined ? null : (
+          <meta property="article:published_time" content={props.publishedTime} />
+        )}
         <link rel="stylesheet" href={props.stylesheetHref} />
         <script type="module" src={props.scriptHref}></script>
         <link
@@ -23,7 +32,7 @@ export function Layout(props: LayoutProps & { children: ComponentChildren }) {
         </a>
         <header>
           <nav aria-label={props.navLabel}>
-            <ul>
+            <ul role="list">
               {props.navItems.map((item) => (
                 <li key={item.href}>
                   <a href={item.href} aria-current={item.current ? 'page' : undefined}>

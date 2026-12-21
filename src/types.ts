@@ -22,6 +22,11 @@ export type LayoutProps = {
   lang: string;
   dir: Direction;
   title: string;
+  pageTitle: string;
+  siteName: string;
+  author: string;
+  description: string | undefined;
+  publishedTime: string | undefined;
   stylesheetHref: string;
   scriptHref: string;
   feedHref: string;

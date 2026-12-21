@@ -17,7 +17,7 @@ export function HomePage({ layout, heading, postsHeading, emptyLabel, items }: P
       {items.length === 0 ? (
         <p>{emptyLabel}</p>
       ) : (
-        <ul class="posts">
+        <ul class="posts" role="list">
           {items.map((item) => (
             <li key={item.href}>
               <a href={item.href}>{item.title}</a>

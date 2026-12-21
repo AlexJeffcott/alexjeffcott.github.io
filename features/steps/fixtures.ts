@@ -14,6 +14,7 @@ import type { Direction, Post } from '../../src/types.ts';
 import { PORTS } from './ports.ts';
 
 export const FIXTURE_CONTENT = 'features/fixtures/content';
+const READABILITY = 'node_modules/@mozilla/readability';
 const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 export type Scheme = 'light' | 'dark';
@@ -27,6 +28,20 @@ export const directionOf = (name: string): Direction => {
   return direction;
 };
 
+export type ReaderView = {
+  offered: boolean;
+  title: string | null;
+  byline: string | null;
+  siteName: string | null;
+  excerpt: string | null;
+  publishedTime: string | null;
+  dir: string | null;
+  text: string;
+  navigations: number;
+  buttons: number;
+  codeDirections: (string | null)[];
+};
+
 export class Visitor {
   direction: Direction = 'ltr';
   scheme: Scheme | undefined;
@@ -34,6 +49,7 @@ export class Visitor {
   clipboard: 'accepting' | 'refusing' | undefined;
   speculativePurpose: string | undefined;
   private posts: Post[] | undefined;
+  private reader: { url: string; view: ReaderView } | undefined;
   private readonly extraContexts: BrowserContext[] = [];
 
   constructor(
@@ -150,6 +166,89 @@ export class Visitor {
   async pressTab(): Promise<void> {
     const key = this.browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
     await this.page.keyboard.press(key);
+  }
+
+  async readerView(): Promise<ReaderView> {
+    const url = this.page.url();
+    if (this.reader?.url === url) return this.reader.view;
+    const scripts = await Promise.all(
+      ['Readability.js', 'Readability-readerable.js'].map((name) =>
+        readFile(join(READABILITY, name), 'utf8'),
+      ),
+    );
+    await this.page.addScriptTag({ content: scripts.join('\n') });
+    const view = await this.page.evaluate((): ReaderView => {
+      type Article = {
+        title: string | null;
+        byline: string | null;
+        siteName: string | null;
+        excerpt: string | null;
+        publishedTime: string | null;
+        dir: string | null;
+        content: string | null;
+      };
+      const scope = window as unknown as {
+        isProbablyReaderable: (doc: Document) => boolean;
+        Readability: new (doc: Document) => { parse: () => Article | null };
+      };
+      const offered = scope.isProbablyReaderable(document);
+      const article = new scope.Readability(document.cloneNode(true) as Document).parse();
+      const content = new DOMParser().parseFromString(article?.content ?? '', 'text/html');
+      return {
+        offered,
+        title: article?.title ?? null,
+        byline: article?.byline ?? null,
+        siteName: article?.siteName ?? null,
+        excerpt: article?.excerpt ?? null,
+        publishedTime: article?.publishedTime ?? null,
+        dir: article?.dir ?? null,
+        text: (content.body.textContent ?? '').replace(/\s+/g, ' ').trim(),
+        navigations: content.querySelectorAll('nav').length,
+        buttons: content.querySelectorAll('button').length,
+        codeDirections: [...content.querySelectorAll('pre, code')].map(
+          (code) => code.closest('[dir]')?.getAttribute('dir') ?? null,
+        ),
+      };
+    });
+    this.reader = { url, view };
+    return view;
+  }
+
+  async openInFirefoxReaderView(pageName: string): Promise<void> {
+    const address = `${this.baseUrl}${await this.pathOf(pageName)}`;
+    await this.page.goto(`about:reader?url=${encodeURIComponent(address)}`);
+    await this.page.locator('.moz-reader-content > *').first().waitFor();
+    const view = await this.page.evaluate((): ReaderView => {
+      const content = document.querySelector('.moz-reader-content');
+      if (content === null) throw new Error('Firefox reader view shows no content');
+      return {
+        offered: true,
+        title: document.querySelector('.reader-title')?.textContent ?? null,
+        byline: document.querySelector('.credits')?.textContent ?? null,
+        siteName: null,
+        excerpt: null,
+        publishedTime: null,
+        dir: document.querySelector('.container')?.getAttribute('dir') ?? null,
+        text: (content.textContent ?? '').replace(/\s+/g, ' ').trim(),
+        navigations: content.querySelectorAll('nav').length,
+        buttons: content.querySelectorAll('button').length,
+        codeDirections: [...content.querySelectorAll('pre, code')].map(
+          (code) => code.closest('[dir]')?.getAttribute('dir') ?? null,
+        ),
+      };
+    });
+    this.reader = { url: this.page.url(), view };
+  }
+
+  async textBelowTitle(): Promise<string> {
+    return this.page.evaluate(() => {
+      const main = document.querySelector('main');
+      const scope = main?.querySelector('article') ?? main;
+      if (!scope) throw new Error('No main content');
+      const copy = scope.cloneNode(true) as Element;
+      for (const element of copy.querySelectorAll('h1, button')) element.remove();
+      return (copy.textContent ?? '').replace(/\s+/g, ' ').trim();
+    });
   }
 
   async accessibilityViolations(): Promise<string[]> {

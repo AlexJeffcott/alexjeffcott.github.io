@@ -18,12 +18,19 @@ Personal static site and blog. Bun, TypeScript, Preact rendered to static HTML a
 
 - `content/posts/<address>.html`: a post. Front matter `title`, `published` (YYYY-MM-DD), `summary`, optional `draft`, then an HTML fragment as the body. The file name is the address.
 - `content/about.html`: the About page, same shape without the post fields.
-- `<code-sample src="path"></code-sample>`: expands at build time to a `<copy-code>` (see Client) around `<pre tabindex="0"><code class="language-<ext>">`, holding the file's text, escaped. The element must be empty. `src` resolves relative to the directory of the file that holds the element (`content/posts/` for posts, `content/` for About) and must stay inside `content/`. Sample files are not linted or type-checked (`tsconfig.json` excludes `content` and `features/fixtures`; `bun run lint` lists its paths).
-- The build refuses: `<script>`, `<style>` (Preact escapes its text, so CSS goes in `public/style.css`), any `on*` attribute, `srcdoc`, a `javascript:` URL in `href`, `src`, `action`, `formaction`, `data` or `xlink:href`, a `<code-sample>` with no `src`, with content, or with a `src` outside `content/`. Comments are dropped.
+- `<code-sample src="path"></code-sample>`: expands at build time to a `<copy-code role="figure" aria-label="Code sample: <file name>">` (see Client) around `<pre dir="ltr" tabindex="0"><code class="language-<ext>">`, holding the file's text, escaped. The element must be empty. `src` resolves relative to the directory of the file that holds the element (`content/posts/` for posts, `content/` for About) and must stay inside `content/`. Sample files are not linted or type-checked (`tsconfig.json` excludes `content` and `features/fixtures`; `bun run lint` lists its paths).
+- The build refuses: `<script>`, `<style>` (Preact escapes its text, so CSS goes in `public/style.css`), any `on*` attribute, `srcdoc`, a `javascript:` URL in `href`, `src`, `action`, `formaction`, `data` or `xlink:href`, a `<code-sample>` with no `src`, with content, or with a `src` outside `content/`; an `<h1>` (the page title is the only one); a heading more than one level below the heading before it (the first is `<h2>`); an `<img>` with no `alt` (`alt=""` for decoration); a `<table>` with no `<th>`. Comments are dropped. A `<code>`, `<kbd>`, `<samp>` or `<pre>` with no `dir` gets `dir="ltr"`, so code stays left to right in reader view, which drops the CSS.
 - Custom elements (names with a hyphen) pass through with their attributes. One that `src/client/` does not define gets no behaviour. Every custom element has default `display: inline` (set it in `public/style.css`) and no ARIA role (add `role`, or put a native element inside).
 - Join a number to its unit with `&#8239;` (narrow no-break space): `200&#8239;ms`. Charter's `&nbsp;` is 5.6 px wider than its space in Chromium and Firefox.
 - `features/fixtures/content/`: the content the end-to-end tests build.
 - Strings live in `src/strings/en-GB.ts`. Views in `src/views/` take props and hold no logic.
+
+## Reader view and screen readers
+
+- Each page head has `author`, `og:title` (the page title without the site name) and `og:site_name`; posts add `description` (the `summary`) and `article:published_time`, the home page adds `description`. Readability reads these for the reader-view title, byline, excerpt and date.
+- A post is one `<article class="body">` holding the `<h1>`, the date line and the body. Readability keeps the children of the element it picks, and drops a short sibling, so the date line must be inside it.
+- `features/reading-in-reader-view.feature` runs Readability (the library of Firefox reader view) in all three browsers, and Firefox's own `about:reader` (`@firefox-only`). Firefox offers reader view only for enough paragraph text, so the fixture post and About page are full length. Safari Reader is not tested.
+- `features/reading-with-a-screen-reader.feature` checks the accessibility tree with Playwright aria snapshots. Lists with `list-style: none` have `role="list"`, because WebKit drops their list role for VoiceOver.
 
 ## Client
 

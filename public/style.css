@@ -168,12 +168,7 @@ blockquote {
   text-wrap: pretty;
 }
 
-article > h1 {
-  margin-block-end: 0.4em;
-}
-
 .meta {
-  margin-block: 0 2.5em;
   color: var(--muted);
   font-size: 0.9375em;
 }
@@ -224,6 +219,14 @@ article > h1 {
 
 .body > * + * {
   margin-block-start: 1.25em;
+}
+
+.body > h1 {
+  margin-block-end: 0.4em;
+}
+
+.body > .meta {
+  margin-block: 0 2.5em;
 }
 
 .body > h2 {
@@ -299,8 +302,6 @@ code,
 kbd,
 samp,
 pre {
-  direction: ltr;
-  unicode-bidi: isolate;
   font-family: var(--font-code);
   font-size: 0.85em;
 }

@@ -8,6 +8,8 @@ type Element = DefaultTreeAdapterMap['element'];
 export type HtmlOptions = { source: string; readSample: (src: string) => string };
 
 const URL_ATTRIBUTES = new Set(['href', 'src', 'action', 'formaction', 'data', 'xlink:href']);
+const LEFT_TO_RIGHT = new Set(['code', 'kbd', 'samp', 'pre']);
+const HEADING = /^h([1-6])$/;
 
 const LAST_C0_CONTROL_OR_SPACE = 0x20;
 
@@ -36,6 +38,49 @@ function attributesOf(element: Element, source: string): Record<string, string> 
   return props;
 }
 
+function childrenOf(element: Element): Node[] {
+  return element.tagName === 'template' && 'content' in element
+    ? (element.content as { childNodes: Node[] }).childNodes
+    : element.childNodes;
+}
+
+function* elementsIn(nodes: Node[]): Generator<Element> {
+  for (const node of nodes) {
+    if (!('tagName' in node)) continue;
+    yield node;
+    yield* elementsIn(childrenOf(node));
+  }
+}
+
+const hasAttribute = (element: Element, name: string) =>
+  element.attrs.some((attribute) => attribute.name === name);
+
+function checkStructure(nodes: Node[], source: string): void {
+  let level = 1;
+  for (const element of elementsIn(nodes)) {
+    const name = element.tagName;
+    const heading = HEADING.exec(name);
+    if (heading !== null) {
+      const next = Number(heading[1]);
+      if (next === 1) {
+        throw new Error(`${source}: <h1> is not allowed; the page title is the only <h1>`);
+      }
+      if (next > level + 1) {
+        throw new Error(
+          `${source}: <h${next}> follows <h${level}>; a heading goes at most one level below the heading before it`,
+        );
+      }
+      level = next;
+    }
+    if (name === 'img' && !hasAttribute(element, 'alt')) {
+      throw new Error(`${source}: <img> needs an alt attribute; use alt="" for decoration`);
+    }
+    if (name === 'table' && ![...elementsIn(childrenOf(element))].some((e) => e.tagName === 'th')) {
+      throw new Error(`${source}: <table> needs header cells (<th>)`);
+    }
+  }
+}
+
 function codeSample(element: Element, options: HtmlOptions): VNode {
   const { source, readSample } = options;
   const src = element.attrs.find((attribute) => attribute.name === 'src')?.value ?? '';
@@ -50,8 +95,10 @@ function codeSample(element: Element, options: HtmlOptions): VNode {
   const dot = src.lastIndexOf('.');
   const slash = src.lastIndexOf('/');
   const extension = dot > slash + 1 ? src.slice(dot + 1) : '';
-  const preProps: Record<string, string> = { tabindex: '0' };
+  const preProps: Record<string, string> = { dir: 'ltr', tabindex: '0' };
   const copyProps: Record<string, string> = {
+    role: 'figure',
+    'aria-label': strings.codeSample(src.slice(slash + 1)),
     'data-copied': strings.codeCopied,
     'data-failed': strings.copyFailed,
   };
@@ -80,14 +127,12 @@ function convert(node: Node, options: HtmlOptions): ComponentChild {
   }
   if (name === 'code-sample') return codeSample(element, options);
   const props = attributesOf(element, options.source);
-  const childNodes =
-    name === 'template' && 'content' in element
-      ? (element.content as { childNodes: Node[] }).childNodes
-      : element.childNodes;
-  return h(name, props, ...childNodes.map((child) => convert(child, options)));
+  if (LEFT_TO_RIGHT.has(name) && props.dir === undefined) props.dir = 'ltr';
+  return h(name, props, ...childrenOf(element).map((child) => convert(child, options)));
 }
 
 export function htmlToPreact(html: string, options: HtmlOptions): VNode {
   const fragment = parseFragment(html);
+  checkStructure(fragment.childNodes, options.source);
   return h(Fragment, null, ...fragment.childNodes.map((child) => convert(child, options)));
 }

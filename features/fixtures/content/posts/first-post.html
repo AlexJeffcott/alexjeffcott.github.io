@@ -6,6 +6,19 @@ summary: The first post.
 
 <p>The first post has a <a href="/about/">link to the about page</a> in its body.</p>
 
+<p>
+  A service that calls another service over a network must decide what to do when the call fails. It
+  can give up at once, or it can wait and try again. This post follows one call through twenty
+  attempts, and the wait doubles after each failure.
+</p>
+
+<h2>Waiting between attempts</h2>
+
+<p>
+  The first wait is short, so a brief fault costs little. Each later wait is twice as long as the
+  one before it, so a long fault does not get a flood of calls while it lasts.
+</p>
+
 <code-sample src="first-post/long-line.ts"></code-sample>
 
 <p>

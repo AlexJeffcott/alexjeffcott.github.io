@@ -14,7 +14,14 @@ const dateFormat = new Intl.DateTimeFormat(strings.locale, { dateStyle: 'long', 
 
 export const formatDate = (day: string) => dateFormat.format(new Date(`${day}T00:00:00Z`));
 
-function layoutFor(direction: Direction, current: CurrentPage, pageTitle: string): LayoutProps {
+type PageFacts = { description?: string; publishedTime?: string };
+
+function layoutFor(
+  direction: Direction,
+  current: CurrentPage,
+  pageTitle: string,
+  facts: PageFacts = {},
+): LayoutProps {
   return {
     lang: strings.locale,
     dir: direction,
@@ -22,6 +29,11 @@ function layoutFor(direction: Direction, current: CurrentPage, pageTitle: string
       pageTitle === strings.siteName
         ? pageTitle
         : `${pageTitle}${strings.titleSeparator}${strings.siteName}`,
+    pageTitle,
+    siteName: strings.siteName,
+    author: strings.author,
+    description: facts.description,
+    publishedTime: facts.publishedTime,
     stylesheetHref: '/style.css',
     scriptHref: '/elements.js',
     feedHref: '/feed.xml',
@@ -54,7 +66,9 @@ export function buildSite(posts: Post[], about: Page, direction: Direction): Sit
     document(
       render(
         <HomePage
-          layout={layoutFor(direction, 'home', strings.siteName)}
+          layout={layoutFor(direction, 'home', strings.siteName, {
+            description: strings.siteDescription,
+          })}
           heading={strings.siteName}
           postsHeading={strings.posts}
           emptyLabel={strings.noPosts}
@@ -69,7 +83,10 @@ export function buildSite(posts: Post[], about: Page, direction: Direction): Sit
       document(
         render(
           <PostPage
-            layout={layoutFor(direction, 'post', post.title)}
+            layout={layoutFor(direction, 'post', post.title, {
+              description: post.summary,
+              publishedTime: post.published,
+            })}
             heading={post.title}
             publishedLabel={strings.publishedOn}
             dateTime={post.published}

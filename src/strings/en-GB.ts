@@ -1,6 +1,7 @@
 export const strings = {
   locale: 'en-GB',
   siteName: 'Alex Jeffcott',
+  author: 'Alex Jeffcott',
   siteDescription: 'Posts by Alex Jeffcott',
   navigationLabel: 'Site',
   titleSeparator: ' | ',
@@ -16,6 +17,7 @@ export const strings = {
   feedTitle: 'Alex Jeffcott: all posts',
   feedLinkLabel: 'Feed',
   copyCode: 'Copy code',
+  codeSample: (file: string) => `Code sample: ${file}`,
   codeCopied: 'Copied',
   copyFailed: 'Copy failed',
 } as const;

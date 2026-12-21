@@ -24,8 +24,8 @@ export default defineConfig({
   fullyParallel: true,
   webServer: [serve('ltr'), serve('rtl')],
   projects: [
-    { name: 'chromium', use: devices['Desktop Chrome'] },
+    { name: 'chromium', use: devices['Desktop Chrome'], grepInvert: /@firefox-only/ },
     { name: 'firefox', use: devices['Desktop Firefox'], grepInvert: /@chromium-only/ },
-    { name: 'webkit', use: devices['Desktop Safari'], grepInvert: /@chromium-only/ },
+    { name: 'webkit', use: devices['Desktop Safari'], grepInvert: /@chromium-only|@firefox-only/ },
   ],
 });

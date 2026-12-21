@@ -9,7 +9,16 @@ const html = (input: string, readSample: (src: string) => string = noSamples) =>
   render(htmlToPreact(input, { source: 'sample', readSample }));
 
 test('headings', () => {
-  expect(html('<h1>One</h1><h2>Two</h2>')).toBe('<h1>One</h1><h2>Two</h2>');
+  expect(html('<h2>Two</h2><h3>Three</h3><h2>Two</h2>')).toBe(
+    '<h2>Two</h2><h3>Three</h3><h2>Two</h2>',
+  );
+});
+
+test('code, kbd, samp and pre read left to right unless they say otherwise', () => {
+  expect(html('<p><code>a</code><kbd>b</kbd><samp>c</samp></p><pre>d</pre>')).toBe(
+    '<p><code dir="ltr">a</code><kbd dir="ltr">b</kbd><samp dir="ltr">c</samp></p><pre dir="ltr">d</pre>',
+  );
+  expect(html('<code dir="rtl">a</code>')).toBe('<code dir="rtl">a</code>');
 });
 
 test('links', () => {
@@ -90,6 +99,27 @@ describe('rejections', () => {
       'public/style.css',
     );
   });
+  test('h1, because the page title is the only h1', () => {
+    expect(() => htmlToPreact('<h1>Title again</h1>', options)).toThrow('<h1>');
+  });
+  test('a heading that skips a level, also inside other elements', () => {
+    expect(() => htmlToPreact('<h3>Too deep</h3>', options)).toThrow('<h3> follows <h1>');
+    expect(() => htmlToPreact('<h2>a</h2><section><h4>b</h4></section>', options)).toThrow(
+      '<h4> follows <h2>',
+    );
+  });
+  test('an image with no alt attribute; an empty alt is fine', () => {
+    expect(() => htmlToPreact('<p><img src="/x.png"></p>', options)).toThrow('alt');
+    expect(render(htmlToPreact('<img alt="" src="/x.png">', options))).toBe(
+      '<img alt src="/x.png"/>',
+    );
+  });
+  test('a table with no header cells', () => {
+    expect(() => htmlToPreact('<table><tr><td>a</td></tr></table>', options)).toThrow('<th>');
+    expect(
+      render(htmlToPreact('<table><tr><th>a</th></tr><tr><td>1</td></tr></table>', options)),
+    ).toContain('<th>a</th>');
+  });
   test('a relative link is kept', () => {
     expect(render(htmlToPreact('<a href="javascript-notes/">a</a>', options))).toBe(
       '<a href="javascript-notes/">a</a>',
@@ -99,20 +129,20 @@ describe('rejections', () => {
 
 describe('code-sample', () => {
   const sample = (text: string) => () => text;
-  const open =
-    '<copy-code data-copied="Copied" data-failed="Copy failed"><button type="button" hidden>Copy code</button>';
+  const open = (file: string) =>
+    `<copy-code role="figure" aria-label="Code sample: ${file}" data-copied="Copied" data-failed="Copy failed"><button type="button" hidden>Copy code</button>`;
   const close = '<span role="status"></span></copy-code>';
 
   test('escapes < and &, strips one trailing newline, adds class, tabindex, a hidden button and a status', () => {
     const out = html('<code-sample src="a/b.ts"></code-sample>', sample('1 < 2 && 3\n\n'));
     expect(out).toBe(
-      `${open}<pre tabindex="0"><code class="language-ts">1 &lt; 2 &amp;&amp; 3\n</code></pre>${close}`,
+      `${open('b.ts')}<pre dir="ltr" tabindex="0"><code class="language-ts">1 &lt; 2 &amp;&amp; 3\n</code></pre>${close}`,
     );
   });
 
   test('no class without an extension', () => {
     expect(html('<code-sample src="Makefile"></code-sample>', sample('x'))).toBe(
-      `${open}<pre tabindex="0"><code>x</code></pre>${close}`,
+      `${open('Makefile')}<pre dir="ltr" tabindex="0"><code>x</code></pre>${close}`,
     );
   });
 
