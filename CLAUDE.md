@@ -14,8 +14,6 @@ Personal static site and blog. Bun, TypeScript, Preact rendered to static HTML a
 | `bun run lint`  | Lint (`bun lint`, rules in `bunfig.toml`)                                                    |
 | `bun run e2e`   | Build the fixtures in both directions, run `features/*.feature` in chromium, firefox, webkit |
 
-Set `FIREFOX_EXECUTABLE` to a Firefox binary if Playwright's own download will not start.
-
 ## Content
 
 - `content/posts/<address>.md`: a post. Front matter `title`, `published` (YYYY-MM-DD), `summary`, optional `draft`. The file name is the address.

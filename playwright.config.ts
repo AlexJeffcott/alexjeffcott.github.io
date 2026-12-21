@@ -25,15 +25,7 @@ export default defineConfig({
   webServer: [serve('ltr'), serve('rtl')],
   projects: [
     { name: 'chromium', use: devices['Desktop Chrome'] },
-    {
-      name: 'firefox',
-      use: {
-        ...devices['Desktop Firefox'],
-        ...(process.env.FIREFOX_EXECUTABLE === undefined
-          ? {}
-          : { launchOptions: { executablePath: process.env.FIREFOX_EXECUTABLE } }),
-      },
-    },
+    { name: 'firefox', use: devices['Desktop Firefox'] },
     { name: 'webkit', use: devices['Desktop Safari'] },
   ],
 });
