@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>Alex Jeffcott: all posts</title>
+<link href="https://alexjeffcott.github.io/"/>
+<link rel="self" href="https://alexjeffcott.github.io/feed.xml"/>
+<id>https://alexjeffcott.github.io/</id>
+<updated>2026-12-21T00:00:00Z</updated>
+<author><name>Alex Jeffcott</name></author>
+<entry><title>Placeholder post</title><link href="https://alexjeffcott.github.io/posts/placeholder/"/><id>https://alexjeffcott.github.io/posts/placeholder/</id><updated>2026-12-21T00:00:00Z</updated><summary>A placeholder post. It shows that the site builds and loads.</summary></entry>
+</feed>
