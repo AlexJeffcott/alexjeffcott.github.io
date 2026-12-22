@@ -1,57 +1,881 @@
-<!DOCTYPE html><html lang="en-GB" dir="ltr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Web applications are a distributed systems problem | Alex Jeffcott</title><meta name="author" content="Alex Jeffcott"/><meta name="description" content="Backend culture expects distributed failure and designs for it. Frontend culture meets the same failures as unrelated bugs."/><meta property="og:title" content="Web applications are a distributed systems problem"/><meta property="og:site_name" content="Alex Jeffcott"/><meta property="article:published_time" content="2026-12-22"/><link rel="stylesheet" href="/style.css"/><script type="module" src="/elements.js"></script><link rel="manifest" href="/manifest.webmanifest"/><meta name="theme-color" content="#fbfaf8" media="(prefers-color-scheme: light)"/><meta name="theme-color" content="#161514" media="(prefers-color-scheme: dark)"/><link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png"/><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"/><link rel="alternate" type="application/atom+xml" href="/feed.xml" title="Alex Jeffcott: all posts"/></head><body><a class="skip-link" href="#content">Skip to content</a><header><nav aria-label="Site"><ul role="list"><li><a href="/">Home</a></li><li><a href="/about/">About</a></li></ul></nav><nav aria-label="Languages" class="languages"><ul role="list"><li><a href="/it/" hreflang="it-IT" lang="it-IT" dir="ltr">Italiano</a></li></ul></nav></header><main id="content" tabindex="-1"><article class="body"><h1>Web applications are a distributed systems problem</h1><p class="meta">Published on <time datetime="2026-12-22">22 December 2026</time></p>
-<h2>Two crafts, one problem</h2>
+<!DOCTYPE html><html lang="en-GB" dir="ltr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>A design for review | Alex Jeffcott</title><meta name="author" content="Alex Jeffcott"/><meta name="description" content="Four system diagrams. In three of them the nodes run in a browser. Can you find the one where they do not?"/><meta property="og:title" content="A design for review"/><meta property="og:site_name" content="Alex Jeffcott"/><meta property="article:published_time" content="2026-12-22"/><link rel="stylesheet" href="/style.css"/><script type="module" src="/elements.js"></script><link rel="manifest" href="/manifest.webmanifest"/><meta name="theme-color" content="#fbfaf8" media="(prefers-color-scheme: light)"/><meta name="theme-color" content="#161514" media="(prefers-color-scheme: dark)"/><link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png"/><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"/><link rel="alternate" type="application/atom+xml" href="/feed.xml" title="Alex Jeffcott: all posts"/></head><body><a class="skip-link" href="#content">Skip to content</a><header><nav aria-label="Site"><ul role="list"><li><a href="/">Home</a></li><li><a href="/about/">About</a></li></ul></nav><nav aria-label="Languages" class="languages"><ul role="list"><li><a href="/it/" hreflang="it-IT" lang="it-IT" dir="ltr">Italiano</a></li></ul></nav></header><main id="content" tabindex="-1"><article class="body"><h1>A design for review</h1><p class="meta">Published on <time datetime="2026-12-22">22 December 2026</time></p>
+<h2>Which of these is the backend?</h2>
 
 <p>
-  Backend and frontend developers both write programs that keep copies of data and send messages
-  over a network that sometimes loses them. Only the backend calls this distributed systems.
+  Here are four designs, drawn with abstract labels. In three of them the nodes at the top run in a
+  browser. In one they run in a data centre. A solid arrow is a message and a dashed arrow is its
+  reply. Each letter is a step, listed under the drawing. Where only one node shows a step, the
+  other can do it too.
 </p>
 
-<h2>The browser is another node</h2>
+<slide-show><div class="slide-controls" hidden><button type="button" data-step="-1" aria-label="Previous"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><polyline points="15 5 8 12 15 19" fill="none" stroke="currentColor" stroke-width="2"></polyline></svg></button><span role="status"></span><button type="button" data-step="1" aria-label="Next"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><polyline points="9 5 16 12 9 19" fill="none" stroke="currentColor" stroke-width="2"></polyline></svg></button></div><div class="slides" role="region" aria-label="Four system diagrams" tabindex="0">
+  <figure class="diagram">
+    <p class="problem">
+      Many writers add to one shared record. Everyone must see the changes in the same order, and no
+      change may be lost, even when the network is down.
+    </p>
+    <svg viewBox="0 0 400 332" role="img" aria-label="Diagram 1. Two nodes save changes to a cluster-local database they share and take outbox entries from it. Across a network, a node sends entries to an ordered log and gets a reply. Other writers use the same log, and the log sends new changes to one node. The nodes also call an identity service and a file store. The steps are listed below." fill="none" stroke="currentColor" font-size="15">
+      <rect x="1" y="1" width="100" height="84" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="10" y="25">Node 1</text>
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="44" font-size="12">
+        recent changes
+      </text>
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="60" font-size="12">
+        in memory
+      </text>
+      <rect x="143" y="1" width="114" height="84" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="152" y="21">Cluster-local</text>
+      <text stroke="none" fill="currentColor" x="152" y="38">database</text>
+      <text stroke="none" fill="currentColor" class="detail" x="152" y="56" font-size="12">
+        saved changes
+      </text>
+      <text stroke="none" fill="currentColor" class="detail" x="152" y="72" font-size="12">
+        outbox
+      </text>
+      <rect x="299" y="1" width="100" height="84" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="308" y="25">Node 2</text>
+      <text stroke="none" fill="currentColor" class="detail" x="308" y="44" font-size="12">
+        recent changes
+      </text>
+      <text stroke="none" fill="currentColor" class="detail" x="308" y="60" font-size="12">
+        in memory
+      </text>
+      <path d="M101 26L143 26"></path>
+      <path d="M136 22L143 26L136 30"></path>
+      <path d="M299 26L257 26"></path>
+      <path d="M264 30L257 26L264 22"></path>
+      <text stroke="none" fill="currentColor" class="step" x="124" y="20" font-size="13" text-anchor="middle">
+        A
+      </text>
+      <text stroke="none" fill="currentColor" class="step" x="276" y="20" font-size="13" text-anchor="middle">
+        A
+      </text>
+      <path d="M143 58L101 58"></path>
+      <path d="M108 62L101 58L108 54"></path>
+      <path d="M257 58L299 58"></path>
+      <path d="M292 54L299 58L292 62"></path>
+      <text stroke="none" fill="currentColor" class="step" x="124" y="52" font-size="13" text-anchor="middle">
+        B
+      </text>
+      <text stroke="none" fill="currentColor" class="step" x="276" y="52" font-size="13" text-anchor="middle">
+        B
+      </text>
+      <line x1="1" y1="115" x2="399" y2="115" stroke-dasharray="6 4"></line>
+      <text stroke="none" fill="currentColor" class="detail" x="200" y="108" font-size="12" text-anchor="middle">
+        network to other services
+      </text>
+      <path d="M14 85L14 197"></path>
+      <path d="M10 190L14 197L18 190"></path>
+      <path d="M38 197L38 85" stroke-dasharray="4 3"></path>
+      <path d="M42 92L38 85L34 92"></path>
+      <text stroke="none" fill="currentColor" class="step" x="26" y="155" font-size="13" text-anchor="middle">
+        F
+      </text>
+      <path d="M62 85L62 163L165 163L165 197"></path>
+      <path d="M161 190L165 197L169 190"></path>
+      <path d="M187 197L187 137L90 137L90 85" stroke-dasharray="4 3"></path>
+      <path d="M94 92L90 85L86 92"></path>
+      <text stroke="none" fill="currentColor" class="step" x="112" y="155" font-size="13" text-anchor="middle">
+        C
+      </text>
+      <path d="M225 197L225 150L322 150L322 85"></path>
+      <path d="M326 92L322 85L318 92"></path>
+      <text stroke="none" fill="currentColor" class="step" x="246" y="144" font-size="13" text-anchor="middle">
+        E
+      </text>
+      <path d="M356 85L356 197"></path>
+      <path d="M352 190L356 197L360 190"></path>
+      <path d="M382 197L382 85" stroke-dasharray="4 3"></path>
+      <path d="M386 92L382 85L378 92"></path>
+      <text stroke="none" fill="currentColor" class="step" x="369" y="155" font-size="13" text-anchor="middle">
+        G
+      </text>
+      <rect x="1" y="197" width="110" height="58" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="10" y="221">Identity</text>
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="240" font-size="12">
+        who may read
+      </text>
+      <rect x="135" y="197" width="130" height="58" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="144" y="221">Ordered log</text>
+      <text stroke="none" fill="currentColor" class="detail" x="144" y="240" font-size="12">
+        keeps every change
+      </text>
+      <rect x="289" y="197" width="110" height="58" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="298" y="221">File store</text>
+      <text stroke="none" fill="currentColor" class="detail" x="298" y="240" font-size="12">
+        large objects
+      </text>
+      <rect x="145" y="291" width="110" height="38" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="154" y="315">Other writers</text>
+      <path d="M200 291L200 255"></path>
+      <path d="M204 262L200 255L196 262"></path>
+      <text stroke="none" fill="currentColor" class="step" x="213" y="278" font-size="13" text-anchor="middle">
+        D
+      </text>
+    </svg>
+    <figcaption>Diagram 1</figcaption>
+    <ol class="steps" type="A">
+      <li>Either node saves a change and an outbox entry together.</li>
+      <li>Either node takes the next entry from the outbox.</li>
+      <li>It sends the entry. The reply gives the entry’s position in the log.</li>
+      <li>Other writers add their changes to the same log.</li>
+      <li>
+        The log sends each new change to one node, which saves it in the database and in its own
+        memory.
+      </li>
+      <li>A node shows its token. The reply says what it may read.</li>
+      <li>A node sends a large file. The reply gives its address, which goes in the entry.</li>
+    </ol>
+    <details>
+      <summary>Reveal diagram 1</summary>
+      <p>
+        <strong>A chat application, in the browser.</strong> The nodes are two tabs. The database is
+        IndexedDB. The ordered log is the message stream.
+      </p>
+    </details>
+  </figure>
+  <figure class="diagram">
+    <p class="problem">
+      Many buyers want the same few items. Each item must be sold only once, and only when the
+      payment has worked.
+    </p>
+    <svg viewBox="0 0 400 258" role="img" aria-label="Diagram 2. Across a network, two nodes ask one inventory for the same stock. A node also searches an index and pays through a ledger. The ledger reports to the inventory, and the inventory updates the index. The steps are listed below." fill="none" stroke="currentColor" font-size="15">
+      <rect x="1" y="1" width="130" height="84" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="10" y="25">Node 1</text>
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="44" font-size="12">
+        copy of old answers
+      </text>
+      <rect x="269" y="1" width="130" height="84" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="278" y="25">Node 2</text>
+      <text stroke="none" fill="currentColor" class="detail" x="278" y="44" font-size="12">
+        copy of old answers
+      </text>
+      <line x1="1" y1="115" x2="399" y2="115" stroke-dasharray="6 4"></line>
+      <text stroke="none" fill="currentColor" class="detail" x="200" y="108" font-size="12" text-anchor="middle">
+        network
+      </text>
+      <path d="M14 85L14 197"></path>
+      <path d="M10 190L14 197L18 190"></path>
+      <path d="M38 197L38 85" stroke-dasharray="4 3"></path>
+      <path d="M42 92L38 85L34 92"></path>
+      <text stroke="none" fill="currentColor" class="step" x="26" y="155" font-size="13" text-anchor="middle">
+        A
+      </text>
+      <path d="M62 85L62 163L165 163L165 197"></path>
+      <path d="M161 190L165 197L169 190"></path>
+      <path d="M187 197L187 137L90 137L90 85" stroke-dasharray="4 3"></path>
+      <path d="M94 92L90 85L86 92"></path>
+      <text stroke="none" fill="currentColor" class="step" x="125" y="155" font-size="13" text-anchor="middle">
+        B
+      </text>
+      <path d="M338 85L338 163L235 163L235 197"></path>
+      <path d="M231 190L235 197L239 190"></path>
+      <path d="M213 197L213 137L310 137L310 85" stroke-dasharray="4 3"></path>
+      <path d="M314 92L310 85L306 92"></path>
+      <text stroke="none" fill="currentColor" class="step" x="275" y="155" font-size="13" text-anchor="middle">
+        B
+      </text>
+      <path d="M362 85L362 197"></path>
+      <path d="M358 190L362 197L366 190"></path>
+      <path d="M386 197L386 85" stroke-dasharray="4 3"></path>
+      <path d="M390 92L386 85L382 92"></path>
+      <text stroke="none" fill="currentColor" class="step" x="374" y="155" font-size="13" text-anchor="middle">
+        C
+      </text>
+      <rect x="1" y="197" width="110" height="58" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="10" y="221">Index</text>
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="240" font-size="12">
+        older copy
+      </text>
+      <rect x="145" y="197" width="110" height="58" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="154" y="221">Inventory</text>
+      <text stroke="none" fill="currentColor" class="detail" x="154" y="240" font-size="12">
+        fixed stock
+      </text>
+      <rect x="289" y="197" width="110" height="58" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="298" y="221">Ledger</text>
+      <text stroke="none" fill="currentColor" class="detail" x="298" y="240" font-size="12">
+        other company
+      </text>
+      <path d="M289 230L255 230"></path>
+      <path d="M262 234L255 230L262 226"></path>
+      <text stroke="none" fill="currentColor" class="step" x="273" y="222" font-size="13" text-anchor="middle">
+        D
+      </text>
+      <path d="M145 230L111 230"></path>
+      <path d="M118 234L111 230L118 226"></path>
+      <text stroke="none" fill="currentColor" class="step" x="129" y="222" font-size="13" text-anchor="middle">
+        E
+      </text>
+    </svg>
+    <figcaption>Diagram 2</figcaption>
+    <ol class="steps" type="A">
+      <li>A node asks what is free. The answer comes from an older copy.</li>
+      <li>Either node asks to hold one item. The reply is yes, for a limited time, or no.</li>
+      <li>The node pays. The reply says whether the payment worked.</li>
+      <li>The ledger also tells the inventory, because the node may never get its reply.</li>
+      <li>The inventory updates the index, some time later.</li>
+    </ol>
+    <details>
+      <summary>Reveal diagram 2</summary>
+      <p>
+        <strong>A travel booking site, in the browser.</strong> The nodes are two travellers’ tabs.
+        The index is search, the inventory is the free nights, and the ledger is the payment
+        provider.
+      </p>
+    </details>
+  </figure>
+  <figure class="diagram">
+    <p class="problem">
+      Several writers change the same thing at the same moment. Each must see their own change at
+      once, and all of them must end with the same result.
+    </p>
+    <svg viewBox="0 0 400 258" role="img" aria-label="Diagram 3. Across a network, three nodes send changes to one sequencer, which sends every change back to all three in one order. The sequencer writes snapshots, a new node loads one, and an identity service says who may write. The steps are listed below." fill="none" stroke="currentColor" font-size="15">
+      <rect x="1" y="1" width="110" height="84" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="10" y="25">Node 1</text>
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="44" font-size="12">
+        full copy
+      </text>
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="60" font-size="12">
+        unsent changes
+      </text>
+      <rect x="145" y="1" width="110" height="84" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="154" y="25">Node 2</text>
+      <text stroke="none" fill="currentColor" class="detail" x="154" y="44" font-size="12">
+        full copy
+      </text>
+      <text stroke="none" fill="currentColor" class="detail" x="154" y="60" font-size="12">
+        unsent changes
+      </text>
+      <rect x="289" y="1" width="110" height="84" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="298" y="25">Node 3</text>
+      <text stroke="none" fill="currentColor" class="detail" x="298" y="44" font-size="12">
+        full copy
+      </text>
+      <text stroke="none" fill="currentColor" class="detail" x="298" y="60" font-size="12">
+        unsent changes
+      </text>
+      <line x1="1" y1="115" x2="399" y2="115" stroke-dasharray="6 4"></line>
+      <text stroke="none" fill="currentColor" class="detail" x="113" y="108" font-size="12" text-anchor="start">
+        network
+      </text>
+      <path d="M20 197L20 85"></path>
+      <path d="M24 92L20 85L16 92"></path>
+      <text stroke="none" fill="currentColor" class="step" x="32" y="155" font-size="13" text-anchor="middle">
+        D
+      </text>
+      <path d="M62 85L62 163L157 163L157 197"></path>
+      <path d="M153 190L157 197L161 190"></path>
+      <path d="M173 197L173 137L90 137L90 85"></path>
+      <path d="M94 92L90 85L86 92"></path>
+      <text stroke="none" fill="currentColor" class="step" x="110" y="178" font-size="13" text-anchor="middle">
+        A
+      </text>
+      <text stroke="none" fill="currentColor" class="step" x="125" y="132" font-size="13" text-anchor="middle">
+        B
+      </text>
+      <path d="M190 85L190 197"></path>
+      <path d="M186 190L190 197L194 190"></path>
+      <path d="M210 197L210 85"></path>
+      <path d="M214 92L210 85L206 92"></path>
+      <text stroke="none" fill="currentColor" class="step" x="181" y="131" font-size="13" text-anchor="middle">
+        A
+      </text>
+      <text stroke="none" fill="currentColor" class="step" x="220" y="131" font-size="13" text-anchor="middle">
+        B
+      </text>
+      <path d="M338 85L338 163L243 163L243 197"></path>
+      <path d="M239 190L243 197L247 190"></path>
+      <path d="M227 197L227 137L310 137L310 85"></path>
+      <path d="M314 92L310 85L306 92"></path>
+      <text stroke="none" fill="currentColor" class="step" x="290" y="178" font-size="13" text-anchor="middle">
+        A
+      </text>
+      <text stroke="none" fill="currentColor" class="step" x="275" y="132" font-size="13" text-anchor="middle">
+        B
+      </text>
+      <path d="M362 85L362 197"></path>
+      <path d="M358 190L362 197L366 190"></path>
+      <path d="M386 197L386 85" stroke-dasharray="4 3"></path>
+      <path d="M390 92L386 85L382 92"></path>
+      <text stroke="none" fill="currentColor" class="step" x="374" y="155" font-size="13" text-anchor="middle">
+        E
+      </text>
+      <rect x="1" y="197" width="110" height="58" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="10" y="221">Snapshots</text>
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="240" font-size="12">
+        older versions
+      </text>
+      <rect x="145" y="197" width="110" height="58" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="154" y="221">Sequencer</text>
+      <text stroke="none" fill="currentColor" class="detail" x="154" y="240" font-size="12">
+        orders changes
+      </text>
+      <rect x="289" y="197" width="110" height="58" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="298" y="221">Identity</text>
+      <text stroke="none" fill="currentColor" class="detail" x="298" y="240" font-size="12">
+        who may write
+      </text>
+      <path d="M145 230L111 230"></path>
+      <path d="M118 234L111 230L118 226"></path>
+      <text stroke="none" fill="currentColor" class="step" x="129" y="222" font-size="13" text-anchor="middle">
+        C
+      </text>
+    </svg>
+    <figcaption>Diagram 3</figcaption>
+    <ol class="steps" type="A">
+      <li>
+        A node changes its own copy at once, then sends the change with the version it started from.
+      </li>
+      <li>
+        The sequencer gives each change a place in one order and sends it to every node. Each node
+        adjusts its unsent changes to fit.
+      </li>
+      <li>The sequencer saves a full copy from time to time.</li>
+      <li>A node that joins loads the latest full copy, then asks for the changes after it.</li>
+      <li>A node shows its token. The reply says whether it may write.</li>
+    </ol>
+    <details>
+      <summary>Reveal diagram 3</summary>
+      <p>
+        <strong>A collaborative editor, in the browser.</strong> The nodes are three people’s tabs.
+        The sequencer decides the order of their edits.
+      </p>
+    </details>
+  </figure>
+  <figure class="diagram">
+    <p class="problem">
+      Many writers add to one shared record. Everyone must see the changes in the same order, and no
+      change may be lost, even when the network is down.
+    </p>
+    <svg viewBox="0 0 400 332" role="img" aria-label="Diagram 4. Two nodes save changes to a cluster-local database they share and take outbox entries from it. Across a network, a node sends entries to an ordered log and gets a reply. Other writers use the same log, and the log sends new changes to one node. The nodes also call an identity service and a file store. The steps are listed below." fill="none" stroke="currentColor" font-size="15">
+      <rect x="1" y="1" width="100" height="84" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="10" y="25">Node 1</text>
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="44" font-size="12">
+        recent changes
+      </text>
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="60" font-size="12">
+        in memory
+      </text>
+      <rect x="143" y="1" width="114" height="84" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="152" y="21">Cluster-local</text>
+      <text stroke="none" fill="currentColor" x="152" y="38">database</text>
+      <text stroke="none" fill="currentColor" class="detail" x="152" y="56" font-size="12">
+        saved changes
+      </text>
+      <text stroke="none" fill="currentColor" class="detail" x="152" y="72" font-size="12">
+        outbox
+      </text>
+      <rect x="299" y="1" width="100" height="84" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="308" y="25">Node 2</text>
+      <text stroke="none" fill="currentColor" class="detail" x="308" y="44" font-size="12">
+        recent changes
+      </text>
+      <text stroke="none" fill="currentColor" class="detail" x="308" y="60" font-size="12">
+        in memory
+      </text>
+      <path d="M101 26L143 26"></path>
+      <path d="M136 22L143 26L136 30"></path>
+      <path d="M299 26L257 26"></path>
+      <path d="M264 30L257 26L264 22"></path>
+      <text stroke="none" fill="currentColor" class="step" x="124" y="20" font-size="13" text-anchor="middle">
+        A
+      </text>
+      <text stroke="none" fill="currentColor" class="step" x="276" y="20" font-size="13" text-anchor="middle">
+        A
+      </text>
+      <path d="M143 58L101 58"></path>
+      <path d="M108 62L101 58L108 54"></path>
+      <path d="M257 58L299 58"></path>
+      <path d="M292 54L299 58L292 62"></path>
+      <text stroke="none" fill="currentColor" class="step" x="124" y="52" font-size="13" text-anchor="middle">
+        B
+      </text>
+      <text stroke="none" fill="currentColor" class="step" x="276" y="52" font-size="13" text-anchor="middle">
+        B
+      </text>
+      <line x1="1" y1="115" x2="399" y2="115" stroke-dasharray="6 4"></line>
+      <text stroke="none" fill="currentColor" class="detail" x="200" y="108" font-size="12" text-anchor="middle">
+        network to other services
+      </text>
+      <path d="M14 85L14 197"></path>
+      <path d="M10 190L14 197L18 190"></path>
+      <path d="M38 197L38 85" stroke-dasharray="4 3"></path>
+      <path d="M42 92L38 85L34 92"></path>
+      <text stroke="none" fill="currentColor" class="step" x="26" y="155" font-size="13" text-anchor="middle">
+        F
+      </text>
+      <path d="M62 85L62 163L165 163L165 197"></path>
+      <path d="M161 190L165 197L169 190"></path>
+      <path d="M187 197L187 137L90 137L90 85" stroke-dasharray="4 3"></path>
+      <path d="M94 92L90 85L86 92"></path>
+      <text stroke="none" fill="currentColor" class="step" x="112" y="155" font-size="13" text-anchor="middle">
+        C
+      </text>
+      <path d="M225 197L225 150L322 150L322 85"></path>
+      <path d="M326 92L322 85L318 92"></path>
+      <text stroke="none" fill="currentColor" class="step" x="246" y="144" font-size="13" text-anchor="middle">
+        E
+      </text>
+      <path d="M356 85L356 197"></path>
+      <path d="M352 190L356 197L360 190"></path>
+      <path d="M382 197L382 85" stroke-dasharray="4 3"></path>
+      <path d="M386 92L382 85L378 92"></path>
+      <text stroke="none" fill="currentColor" class="step" x="369" y="155" font-size="13" text-anchor="middle">
+        G
+      </text>
+      <rect x="1" y="197" width="110" height="58" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="10" y="221">Identity</text>
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="240" font-size="12">
+        who may read
+      </text>
+      <rect x="135" y="197" width="130" height="58" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="144" y="221">Ordered log</text>
+      <text stroke="none" fill="currentColor" class="detail" x="144" y="240" font-size="12">
+        keeps every change
+      </text>
+      <rect x="289" y="197" width="110" height="58" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="298" y="221">File store</text>
+      <text stroke="none" fill="currentColor" class="detail" x="298" y="240" font-size="12">
+        large objects
+      </text>
+      <rect x="145" y="291" width="110" height="38" rx="4"></rect>
+      <text stroke="none" fill="currentColor" x="154" y="315">Other writers</text>
+      <path d="M200 291L200 255"></path>
+      <path d="M204 262L200 255L196 262"></path>
+      <text stroke="none" fill="currentColor" class="step" x="213" y="278" font-size="13" text-anchor="middle">
+        D
+      </text>
+    </svg>
+    <figcaption>Diagram 4</figcaption>
+    <ol class="steps" type="A">
+      <li>Either node saves a change and an outbox entry together.</li>
+      <li>Either node takes the next entry from the outbox.</li>
+      <li>It sends the entry. The reply gives the entry’s position in the log.</li>
+      <li>Other writers add their changes to the same log.</li>
+      <li>
+        The log sends each new change to one node, which saves it in the database and in its own
+        memory.
+      </li>
+      <li>A node shows its token. The reply says what it may read.</li>
+      <li>A node sends a large file. The reply gives its address, which goes in the entry.</li>
+    </ol>
+    <details>
+      <summary>Reveal diagram 4</summary>
+      <p>
+        <strong>A backend service on an event bus.</strong> The nodes are two instances of the
+        service. They share one database. The ordered log is the bus.
+      </p>
+    </details>
+  </figure>
+</div></slide-show>
+
+<h2>Two of them are the same drawing</h2>
 
 <p>
-  Set a cluster beside a web page and the parts line up: processes, caches, shared storage, messages
-  and background workers. The analogy bends in places, and it holds where it matters.
+  The first and the fourth match line for line: one is a chat application and the other is a backend
+  service on an event bus. The rest of this post uses that drawing, with a number at each place it
+  can fail.
 </p>
 
-<h2>The backend expects failure</h2>
+<figure class="diagram">
+  <svg viewBox="0 0 400 332" role="img" aria-label="The first diagram again, with numbers. 1 is on step E, 2 is on step B at each node, 3 is on the reply to step C, and 4 is on each node." fill="none" stroke="currentColor" font-size="15">
+    <rect x="1" y="1" width="100" height="84" rx="4"></rect>
+    <text stroke="none" fill="currentColor" x="10" y="25">Node 1</text>
+    <text stroke="none" fill="currentColor" class="detail" x="10" y="44" font-size="12">
+      recent changes
+    </text>
+    <text stroke="none" fill="currentColor" class="detail" x="10" y="60" font-size="12">
+      in memory
+    </text>
+    <rect x="143" y="1" width="114" height="84" rx="4"></rect>
+    <text stroke="none" fill="currentColor" x="152" y="21">Cluster-local</text>
+    <text stroke="none" fill="currentColor" x="152" y="38">database</text>
+    <text stroke="none" fill="currentColor" class="detail" x="152" y="56" font-size="12">
+      saved changes
+    </text>
+    <text stroke="none" fill="currentColor" class="detail" x="152" y="72" font-size="12">
+      outbox
+    </text>
+    <rect x="299" y="1" width="100" height="84" rx="4"></rect>
+    <text stroke="none" fill="currentColor" x="308" y="25">Node 2</text>
+    <text stroke="none" fill="currentColor" class="detail" x="308" y="44" font-size="12">
+      recent changes
+    </text>
+    <text stroke="none" fill="currentColor" class="detail" x="308" y="60" font-size="12">
+      in memory
+    </text>
+    <path d="M101 26L143 26"></path>
+    <path d="M136 22L143 26L136 30"></path>
+    <path d="M299 26L257 26"></path>
+    <path d="M264 30L257 26L264 22"></path>
+    <text stroke="none" fill="currentColor" class="step" x="124" y="20" font-size="13" text-anchor="middle">
+      A
+    </text>
+    <text stroke="none" fill="currentColor" class="step" x="276" y="20" font-size="13" text-anchor="middle">
+      A
+    </text>
+    <path d="M143 58L101 58"></path>
+    <path d="M108 62L101 58L108 54"></path>
+    <path d="M257 58L299 58"></path>
+    <path d="M292 54L299 58L292 62"></path>
+    <text stroke="none" fill="currentColor" class="step" x="124" y="52" font-size="13" text-anchor="middle">
+      B
+    </text>
+    <text stroke="none" fill="currentColor" class="step" x="276" y="52" font-size="13" text-anchor="middle">
+      B
+    </text>
+    <line x1="1" y1="115" x2="399" y2="115" stroke-dasharray="6 4"></line>
+    <text stroke="none" fill="currentColor" class="detail" x="200" y="108" font-size="12" text-anchor="middle">
+      network to other services
+    </text>
+    <path d="M14 85L14 197"></path>
+    <path d="M10 190L14 197L18 190"></path>
+    <path d="M38 197L38 85" stroke-dasharray="4 3"></path>
+    <path d="M42 92L38 85L34 92"></path>
+    <text stroke="none" fill="currentColor" class="step" x="26" y="155" font-size="13" text-anchor="middle">
+      F
+    </text>
+    <path d="M62 85L62 163L165 163L165 197"></path>
+    <path d="M161 190L165 197L169 190"></path>
+    <path d="M187 197L187 137L90 137L90 85" stroke-dasharray="4 3"></path>
+    <path d="M94 92L90 85L86 92"></path>
+    <text stroke="none" fill="currentColor" class="step" x="112" y="155" font-size="13" text-anchor="middle">
+      C
+    </text>
+    <path d="M225 197L225 150L322 150L322 85"></path>
+    <path d="M326 92L322 85L318 92"></path>
+    <text stroke="none" fill="currentColor" class="step" x="246" y="144" font-size="13" text-anchor="middle">
+      E
+    </text>
+    <path d="M356 85L356 197"></path>
+    <path d="M352 190L356 197L360 190"></path>
+    <path d="M382 197L382 85" stroke-dasharray="4 3"></path>
+    <path d="M386 92L382 85L378 92"></path>
+    <text stroke="none" fill="currentColor" class="step" x="369" y="155" font-size="13" text-anchor="middle">
+      G
+    </text>
+    <rect x="1" y="197" width="110" height="58" rx="4"></rect>
+    <text stroke="none" fill="currentColor" x="10" y="221">Identity</text>
+    <text stroke="none" fill="currentColor" class="detail" x="10" y="240" font-size="12">
+      who may read
+    </text>
+    <rect x="135" y="197" width="130" height="58" rx="4"></rect>
+    <text stroke="none" fill="currentColor" x="144" y="221">Ordered log</text>
+    <text stroke="none" fill="currentColor" class="detail" x="144" y="240" font-size="12">
+      keeps every change
+    </text>
+    <rect x="289" y="197" width="110" height="58" rx="4"></rect>
+    <text stroke="none" fill="currentColor" x="298" y="221">File store</text>
+    <text stroke="none" fill="currentColor" class="detail" x="298" y="240" font-size="12">
+      large objects
+    </text>
+    <rect x="145" y="291" width="110" height="38" rx="4"></rect>
+    <text stroke="none" fill="currentColor" x="154" y="315">Other writers</text>
+    <path d="M200 291L200 255"></path>
+    <path d="M204 262L200 255L196 262"></path>
+    <text stroke="none" fill="currentColor" class="step" x="213" y="278" font-size="13" text-anchor="middle">
+      D
+    </text>
+    <g class="mark">
+      <circle cx="285" cy="150" r="10"></circle>
+      <text stroke="none" fill="currentColor" x="285" y="154.5" font-size="13" text-anchor="middle">
+        1
+      </text>
+    </g>
+    <g class="mark">
+      <circle cx="124" cy="73" r="10"></circle>
+      <text stroke="none" fill="currentColor" x="124" y="77.5" font-size="13" text-anchor="middle">
+        2
+      </text>
+    </g>
+    <g class="mark">
+      <circle cx="276" cy="73" r="10"></circle>
+      <text stroke="none" fill="currentColor" x="276" y="77.5" font-size="13" text-anchor="middle">
+        2
+      </text>
+    </g>
+    <g class="mark">
+      <circle cx="150" cy="137" r="10"></circle>
+      <text stroke="none" fill="currentColor" x="150" y="141.5" font-size="13" text-anchor="middle">
+        3
+      </text>
+    </g>
+    <g class="mark">
+      <circle cx="84" cy="69" r="10"></circle>
+      <text stroke="none" fill="currentColor" x="84" y="73.5" font-size="13" text-anchor="middle">
+        4
+      </text>
+    </g>
+    <g class="mark">
+      <circle cx="382" cy="69" r="10"></circle>
+      <text stroke="none" fill="currentColor" x="382" y="73.5" font-size="13" text-anchor="middle">
+        4
+      </text>
+    </g>
+  </svg>
+  <figcaption>The design for review. The numbers mark the places where it can fail.</figcaption>
+  <ol class="steps" type="A">
+    <li>Either node saves a change and an outbox entry together.</li>
+    <li>Either node takes the next entry from the outbox.</li>
+    <li>It sends the entry. The reply gives the entry’s position in the log.</li>
+    <li>Other writers add their changes to the same log.</li>
+    <li>
+      The log sends each new change to one node, which saves it in the database and in its own
+      memory.
+    </li>
+    <li>A node shows its token. The reply says what it may read.</li>
+    <li>A node sends a large file. The reply gives its address, which goes in the entry.</li>
+  </ol>
+</figure>
+
+<h2>Four places it can fail</h2>
 
 <p>
-  Services crash, replies arrive late or twice, and copies go stale. Backend culture treats all of
-  this as normal, gives each failure a name and teaches them together as one subject.
+  Anyone who has worked on distributed systems will find these quickly, because each is a well-known
+  problem with a name.
 </p>
 
-<h2>Expecting failure produced designs</h2>
+<ol>
+  <li>
+    <strong>Between the nodes, after E.</strong> One node learns of a change and the other still has
+    the old data in memory.
+  </li>
+  <li>
+    <strong>At the database, in B.</strong> Both nodes take the same item from the outbox: a race
+    condition.
+  </li>
+  <li>
+    <strong>On the network, in the reply to C.</strong> Replies arrive late, in the wrong order or
+    never, and a missing reply says nothing about whether the request worked.
+  </li>
+  <li>
+    <strong>At a node.</strong> It stops halfway, after B and before C, or it runs an old version of
+    the code.
+  </li>
+</ol>
+
+<h2>What the review would ask for</h2>
 
 <p>
-  Idempotency keys, version checks, queues, locks and timeouts exist because somebody took the
-  problem seriously. A backend team reaches for them during design, before the first incident.
+  Backend culture expects these failures, so it has a standard answer for each number. The review
+  would ask for those answers before anybody wrote the code.
 </p>
 
-<h2>The frontend calls them bugs</h2>
+<h2>Now read it as a chat application</h2>
 
 <p>
-  The same failures reach the browser as an auth bug, a flicker or a ticket nobody can reproduce.
-  Frameworks teach some of the fixes, one at a time, and rarely mention that they are related.
+  These are the labels a frontend team would use. Every box, arrow, letter and number is where it
+  was.
 </p>
 
-<h2>How we came to look away</h2>
+<figure class="diagram">
+  <svg viewBox="0 0 400 332" role="img" aria-label="The same diagram with the labels of a chat application. The nodes are tabs, the database is IndexedDB, the network is the internet, the services are sign-in, messages and files, and the other writers are other people. The letters and numbers are in the same places." fill="none" stroke="currentColor" font-size="15">
+    <rect x="1" y="1" width="100" height="84" rx="4"></rect>
+    <text stroke="none" fill="currentColor" x="10" y="25">Tab 1</text>
+    <text stroke="none" fill="currentColor" class="detail" x="10" y="44" font-size="12">
+      recent messages
+    </text>
+    <text stroke="none" fill="currentColor" class="detail" x="10" y="60" font-size="12">
+      in memory
+    </text>
+    <rect x="143" y="1" width="114" height="84" rx="4"></rect>
+    <text stroke="none" fill="currentColor" x="152" y="25">IndexedDB</text>
+    <text stroke="none" fill="currentColor" class="detail" x="152" y="44" font-size="12">
+      messages
+    </text>
+    <text stroke="none" fill="currentColor" class="detail" x="152" y="60" font-size="12">
+      outbox
+    </text>
+    <rect x="299" y="1" width="100" height="84" rx="4"></rect>
+    <text stroke="none" fill="currentColor" x="308" y="25">Tab 2</text>
+    <text stroke="none" fill="currentColor" class="detail" x="308" y="44" font-size="12">
+      recent messages
+    </text>
+    <text stroke="none" fill="currentColor" class="detail" x="308" y="60" font-size="12">
+      in memory
+    </text>
+    <path d="M101 26L143 26"></path>
+    <path d="M136 22L143 26L136 30"></path>
+    <path d="M299 26L257 26"></path>
+    <path d="M264 30L257 26L264 22"></path>
+    <text stroke="none" fill="currentColor" class="step" x="124" y="20" font-size="13" text-anchor="middle">
+      A
+    </text>
+    <text stroke="none" fill="currentColor" class="step" x="276" y="20" font-size="13" text-anchor="middle">
+      A
+    </text>
+    <path d="M143 58L101 58"></path>
+    <path d="M108 62L101 58L108 54"></path>
+    <path d="M257 58L299 58"></path>
+    <path d="M292 54L299 58L292 62"></path>
+    <text stroke="none" fill="currentColor" class="step" x="124" y="52" font-size="13" text-anchor="middle">
+      B
+    </text>
+    <text stroke="none" fill="currentColor" class="step" x="276" y="52" font-size="13" text-anchor="middle">
+      B
+    </text>
+    <line x1="1" y1="115" x2="399" y2="115" stroke-dasharray="6 4"></line>
+    <text stroke="none" fill="currentColor" class="detail" x="200" y="108" font-size="12" text-anchor="middle">
+      the internet
+    </text>
+    <path d="M14 85L14 197"></path>
+    <path d="M10 190L14 197L18 190"></path>
+    <path d="M38 197L38 85" stroke-dasharray="4 3"></path>
+    <path d="M42 92L38 85L34 92"></path>
+    <text stroke="none" fill="currentColor" class="step" x="26" y="155" font-size="13" text-anchor="middle">
+      F
+    </text>
+    <path d="M62 85L62 163L165 163L165 197"></path>
+    <path d="M161 190L165 197L169 190"></path>
+    <path d="M187 197L187 137L90 137L90 85" stroke-dasharray="4 3"></path>
+    <path d="M94 92L90 85L86 92"></path>
+    <text stroke="none" fill="currentColor" class="step" x="112" y="155" font-size="13" text-anchor="middle">
+      C
+    </text>
+    <path d="M225 197L225 150L322 150L322 85"></path>
+    <path d="M326 92L322 85L318 92"></path>
+    <text stroke="none" fill="currentColor" class="step" x="246" y="144" font-size="13" text-anchor="middle">
+      E
+    </text>
+    <path d="M356 85L356 197"></path>
+    <path d="M352 190L356 197L360 190"></path>
+    <path d="M382 197L382 85" stroke-dasharray="4 3"></path>
+    <path d="M386 92L382 85L378 92"></path>
+    <text stroke="none" fill="currentColor" class="step" x="369" y="155" font-size="13" text-anchor="middle">
+      G
+    </text>
+    <rect x="1" y="197" width="110" height="58" rx="4"></rect>
+    <text stroke="none" fill="currentColor" x="10" y="221">Sign-in</text>
+    <text stroke="none" fill="currentColor" class="detail" x="10" y="240" font-size="12">
+      who may read
+    </text>
+    <rect x="135" y="197" width="130" height="58" rx="4"></rect>
+    <text stroke="none" fill="currentColor" x="144" y="221">Messages</text>
+    <text stroke="none" fill="currentColor" class="detail" x="144" y="240" font-size="12">
+      keeps every message
+    </text>
+    <rect x="289" y="197" width="110" height="58" rx="4"></rect>
+    <text stroke="none" fill="currentColor" x="298" y="221">Files</text>
+    <text stroke="none" fill="currentColor" class="detail" x="298" y="240" font-size="12">
+      images, video
+    </text>
+    <rect x="145" y="291" width="110" height="38" rx="4"></rect>
+    <text stroke="none" fill="currentColor" x="154" y="315">Other people</text>
+    <path d="M200 291L200 255"></path>
+    <path d="M204 262L200 255L196 262"></path>
+    <text stroke="none" fill="currentColor" class="step" x="213" y="278" font-size="13" text-anchor="middle">
+      D
+    </text>
+    <g class="mark">
+      <circle cx="285" cy="150" r="10"></circle>
+      <text stroke="none" fill="currentColor" x="285" y="154.5" font-size="13" text-anchor="middle">
+        1
+      </text>
+    </g>
+    <g class="mark">
+      <circle cx="124" cy="73" r="10"></circle>
+      <text stroke="none" fill="currentColor" x="124" y="77.5" font-size="13" text-anchor="middle">
+        2
+      </text>
+    </g>
+    <g class="mark">
+      <circle cx="276" cy="73" r="10"></circle>
+      <text stroke="none" fill="currentColor" x="276" y="77.5" font-size="13" text-anchor="middle">
+        2
+      </text>
+    </g>
+    <g class="mark">
+      <circle cx="150" cy="137" r="10"></circle>
+      <text stroke="none" fill="currentColor" x="150" y="141.5" font-size="13" text-anchor="middle">
+        3
+      </text>
+    </g>
+    <g class="mark">
+      <circle cx="84" cy="69" r="10"></circle>
+      <text stroke="none" fill="currentColor" x="84" y="73.5" font-size="13" text-anchor="middle">
+        4
+      </text>
+    </g>
+    <g class="mark">
+      <circle cx="382" cy="69" r="10"></circle>
+      <text stroke="none" fill="currentColor" x="382" y="73.5" font-size="13" text-anchor="middle">
+        4
+      </text>
+    </g>
+  </svg>
+  <figcaption>The same design, open in two browser tabs.</figcaption>
+  <ol class="steps" type="A">
+    <li>Either tab saves a new message and an outbox entry together.</li>
+    <li>Either tab takes the next entry from the outbox.</li>
+    <li>It sends the message. The reply gives the message’s position in the conversation.</li>
+    <li>Other people send messages to the same conversation.</li>
+    <li>
+      One tab holds the connection. It receives each new message and saves it in IndexedDB and in
+      its own memory.
+    </li>
+    <li>A tab shows its token. The reply says which conversations it may read.</li>
+    <li>A tab uploads an image. The reply gives its address, which goes in the message.</li>
+  </ol>
+</figure>
+
+<h2>The same four numbers in the backlog</h2>
 
 <p>
-  The frontend grew up around documents and interfaces, where reloading the page put things right.
-  Applications outgrew that, and our tools and our idea of the job still centre on rendering.
+  The frontend meets every one of these failures. They arrive one at a time, as bugs, and the ticket
+  seldom mentions the design that would prevent them.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Number</th>
+      <th scope="col">What the ticket says</th>
+      <th scope="col">What the review would ask for</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">1</th>
+      <td>I read it, and the other tab still says unread</td>
+      <td>Tell every copy about a change</td>
+    </tr>
+    <tr>
+      <th scope="row">2</th>
+      <td>Two tabs sent my message, so it went twice</td>
+      <td>A lock on the outbox</td>
+    </tr>
+    <tr>
+      <th scope="row">3</th>
+      <td>It said “failed”, I tried again, and they got it twice</td>
+      <td>An ID on each message, so that a retry is safe</td>
+    </tr>
+    <tr>
+      <th scope="row">4</th>
+      <td>I closed the tab and my message was gone</td>
+      <td>Save to the outbox first, then send</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>We think this is only for hard applications</h2>
+
+<p>
+  Frontend culture does know these answers, and keeps them for chat and collaborative editing.
+  Backend culture asks the same questions of an ordinary service, and that is the habit we lack.
 </p>
 
 <h2>“But the server has the last word”</h2>
 
 <p>
-  The best objection says the page is only a view, and a refresh repairs it. That works for one fact
-  held by one server. A modern page combines answers from several, and often nothing else does.
+  The best objection says a refresh repairs everything. Look below the network line: there are three
+  services, each has the last word on its own data, and their answers meet in the tab.
 </p>
 
-<h2>Take the problem seriously</h2>
+<h2>Draw the diagram first</h2>
 
 <p>
-  The backend has already done the hard thinking. Frontend culture can borrow its vocabulary, its
-  designs and its habit of asking, before the code is written, what happens when this fails.
+  Draw your own application with the abstract labels, number the places where it can fail, and ask
+  of each what a backend team would ask.
 </p>
 </article></main></body></html>
