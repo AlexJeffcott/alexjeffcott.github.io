@@ -22,6 +22,7 @@ export const strings: Strings = {
   codeSample: (file) => `مثال شيفرة: ${file}`,
   codeCopied: 'تم النسخ',
   copyFailed: 'تعذّر النسخ',
+  slideShow: { previous: 'السابق', next: 'التالي' },
   tokenRace: {
     label: 'عرض سباق الرمز',
     intro:

@@ -58,6 +58,7 @@ Decided (fairledger decision D5). `src/client/elements.ts` is bundled by `bun ru
 - State is in `signal`s from `@preact/signals-core`; an `effect` updates the DOM.
 - No `innerHTML`, `outerHTML` or `insertAdjacentHTML`. No user-facing string: the build puts labels into the markup from `src/strings/en-GB.ts`.
 - `<copy-code>` wraps every `<code-sample>`: a `hidden` button that the element shows when `navigator.clipboard.writeText` exists, the `<pre>`, and a `role="status"` span that gets the `data-copied` or `data-failed` text.
+- `<slide-show aria-label="…">` holds only `<figure>` elements. The build puts them in a scroll-snap track, one figure per article width, under a `hidden` arrow bar. The element shows the bar, and its `role="status"` text is the `<figcaption>` of the current figure. Without JavaScript the track still scrolls.
 - Speculation rules (decisions D8, D10): `src/client/speculation-rules.ts` appends `<script type="speculationrules">` to the head at run time, through `textContent`. No `dangerouslySetInnerHTML` (D4); semgrep blocks it. Chrome turns prerendering off while DevTools is attached, so `features/opening-pages-early.feature` proves the prefetch only, in Chromium only (`@chromium-only`).
 
 ## Offline and install

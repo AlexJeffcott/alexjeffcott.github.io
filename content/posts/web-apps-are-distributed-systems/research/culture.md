@@ -35,6 +35,13 @@ Two pages about sending a request again:
 - Microsoft, to backend readers: "Consider whether the operation is idempotent." <https://learn.microsoft.com/en-us/azure/architecture/patterns/retry>
 - React, to frontend readers: do not send the purchase from an Effect, send it from the click handler. <https://react.dev/learn/synchronizing-with-effects> (agent). The page does not mention what to do when the reply is lost.
 
+## Interview material states the split
+
+Read 2026-12-22 in a signed-in browser. The second page is paid: paraphrase it, do not quote it.
+
+- [GreatFrontEnd playbook](https://www.greatfrontend.com/front-end-system-design-playbook/types-of-questions), u. It tells frontend candidates: "instead of talking about distributed systems, focus on how things work within the client". (for)
+- [GreatFrontEnd chat app](https://www.greatfrontend.com/questions/system-design/chat-application-messenger), changelog 14 Sep 2026. Its design has an outbox, request IDs that make a retry safe, a server-assigned order and a stored position in the event stream. So frontend material does teach these answers for a hard app. (against) It assumes one active tab and leaves several tabs as a follow-up. (for)
+
 ## Not found
 
 - A source that compares the two cultures directly.

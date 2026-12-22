@@ -22,6 +22,7 @@ export type Strings = {
   codeSample: (file: string) => string;
   codeCopied: string;
   copyFailed: string;
+  slideShow: { previous: string; next: string };
   tokenRace: {
     label: string;
     intro: string;

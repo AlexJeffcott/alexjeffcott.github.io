@@ -407,13 +407,6 @@ figcaption {
 .diagram svg {
   display: block;
   inline-size: 100%;
-  max-inline-size: 28rem;
-  margin-inline: auto;
-}
-
-.diagram figcaption {
-  max-inline-size: 32rem;
-  margin-inline: auto;
 }
 
 .diagram .detail {
@@ -435,44 +428,96 @@ figcaption {
 }
 
 .diagram .steps {
-  max-inline-size: 32rem;
   margin-block: 0.75em 0;
-  margin-inline: auto;
   font-size: 0.875em;
 }
 
-.diagrams {
+slide-show {
+  display: block;
+}
+
+.slides {
   display: flex;
   gap: 1.5rem;
   overflow-x: auto;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: x mandatory;
   padding-block-end: 1rem;
 }
 
-.diagrams > .diagram {
-  flex: 0 0 min(88%, 28rem);
+.slides > * {
+  flex: 0 0 100%;
+  min-inline-size: 0;
   margin: 0;
   padding: 1rem;
   border-radius: 0.375rem;
   background: var(--surface);
   scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
-.diagrams:focus-visible {
+@media (prefers-reduced-motion: no-preference) {
+  .slides {
+    scroll-behavior: smooth;
+  }
+}
+
+.slide-controls:not([hidden]) {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0.5rem;
+  background: var(--bg);
+}
+
+.slide-controls button {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--muted);
+  border-radius: 0.25rem;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.slide-controls button:hover {
+  border-color: var(--accent);
+}
+
+.slide-controls button[aria-disabled='true'] {
+  border-color: var(--rule);
+  color: var(--muted);
+  cursor: default;
+}
+
+.slide-controls svg:dir(rtl) {
+  scale: -1 1;
+}
+
+.slides .problem {
+  margin-block: 0 1rem;
+}
+
+.slides:focus-visible {
   outline-offset: -2px;
 }
 
-.diagrams details {
+.slides details {
   margin-block-start: 0.5em;
   font-size: 0.875em;
 }
 
-.diagrams summary {
+.slides summary {
   color: var(--accent);
   cursor: pointer;
 }
 
-.diagrams details p {
+.slides details p {
   margin-block: 0.5em 0;
 }
 

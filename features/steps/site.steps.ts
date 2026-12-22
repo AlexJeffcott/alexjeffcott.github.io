@@ -328,7 +328,7 @@ Then('the text of {string} goes to the clipboard', async ({ visitor }, path: str
 });
 
 Then('they are told {string}', async ({ visitor }, message: string) => {
-  await expect(visitor.page.getByRole('status')).toHaveText(message);
+  await expect(visitor.page.locator('[role="status"]:not(.slide-controls *)')).toHaveText(message);
 });
 
 Then('a screen reader finds this structure:', async ({ visitor }, tree: string) => {

@@ -13,12 +13,16 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
   other can do it too.
 </p>
 
-<div class="diagrams" role="region" aria-label="Four system diagrams" tabindex="0">
+<slide-show aria-label="Four system diagrams">
   <figure class="diagram">
+    <p class="problem">
+      Many writers add to one shared record. Everyone must see the changes in the same order, and no
+      change may be lost, even when the network is down.
+    </p>
     <svg
       viewBox="0 0 400 332"
       role="img"
-      aria-label="Diagram 1. Two nodes save changes to one shared store and take outbox entries from it. Across a network, a node sends entries to an ordered log and gets a reply. Other writers use the same log, and the log sends new changes to one node. The nodes also call an identity service and a file store. The steps are listed below."
+      aria-label="Diagram 1. Two nodes save changes to a cluster-local database they share and take outbox entries from it. Across a network, a node sends entries to an ordered log and gets a reply. Other writers use the same log, and the log sends new changes to one node. The nodes also call an identity service and a file store. The steps are listed below."
       fill="none"
       stroke="currentColor"
       font-size="15"
@@ -26,25 +30,32 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
       <rect x="1" y="1" width="100" height="84" rx="4" />
       <text stroke="none" fill="currentColor" x="10" y="25">Node 1</text>
       <text stroke="none" fill="currentColor" class="detail" x="10" y="44" font-size="12">
-        copy in memory
+        recent changes
       </text>
-      <rect x="148" y="1" width="104" height="84" rx="4" />
-      <text stroke="none" fill="currentColor" x="157" y="25">Shared store</text>
-      <text stroke="none" fill="currentColor" class="detail" x="157" y="44" font-size="12">
-        local copy
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="60" font-size="12">
+        in memory
       </text>
-      <text stroke="none" fill="currentColor" class="detail" x="157" y="60" font-size="12">
+      <rect x="143" y="1" width="114" height="84" rx="4" />
+      <text stroke="none" fill="currentColor" x="152" y="21">Cluster-local</text>
+      <text stroke="none" fill="currentColor" x="152" y="38">database</text>
+      <text stroke="none" fill="currentColor" class="detail" x="152" y="56" font-size="12">
+        saved changes
+      </text>
+      <text stroke="none" fill="currentColor" class="detail" x="152" y="72" font-size="12">
         outbox
       </text>
       <rect x="299" y="1" width="100" height="84" rx="4" />
       <text stroke="none" fill="currentColor" x="308" y="25">Node 2</text>
       <text stroke="none" fill="currentColor" class="detail" x="308" y="44" font-size="12">
-        copy in memory
+        recent changes
       </text>
-      <path d="M101 26L148 26" />
-      <path d="M141 22L148 26L141 30" />
-      <path d="M299 26L252 26" />
-      <path d="M259 30L252 26L259 22" />
+      <text stroke="none" fill="currentColor" class="detail" x="308" y="60" font-size="12">
+        in memory
+      </text>
+      <path d="M101 26L143 26" />
+      <path d="M136 22L143 26L136 30" />
+      <path d="M299 26L257 26" />
+      <path d="M264 30L257 26L264 22" />
       <text
         stroke="none"
         fill="currentColor"
@@ -67,9 +78,9 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
       >
         A
       </text>
-      <path d="M148 58L101 58" />
+      <path d="M143 58L101 58" />
       <path d="M108 62L101 58L108 54" />
-      <path d="M252 58L299 58" />
+      <path d="M257 58L299 58" />
       <path d="M292 54L299 58L292 62" />
       <text
         stroke="none"
@@ -103,7 +114,7 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
         font-size="12"
         text-anchor="middle"
       >
-        network
+        network to other services
       </text>
       <path d="M14 85L14 197" />
       <path d="M10 190L14 197L18 190" />
@@ -168,10 +179,10 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
       <text stroke="none" fill="currentColor" class="detail" x="10" y="240" font-size="12">
         who may read
       </text>
-      <rect x="145" y="197" width="110" height="58" rx="4" />
-      <text stroke="none" fill="currentColor" x="154" y="221">Ordered log</text>
-      <text stroke="none" fill="currentColor" class="detail" x="154" y="240" font-size="12">
-        every change
+      <rect x="135" y="197" width="130" height="58" rx="4" />
+      <text stroke="none" fill="currentColor" x="144" y="221">Ordered log</text>
+      <text stroke="none" fill="currentColor" class="detail" x="144" y="240" font-size="12">
+        keeps every change
       </text>
       <rect x="289" y="197" width="110" height="58" rx="4" />
       <text stroke="none" fill="currentColor" x="298" y="221">File store</text>
@@ -200,19 +211,26 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
       <li>Either node takes the next entry from the outbox.</li>
       <li>It sends the entry. The reply gives the entry’s position in the log.</li>
       <li>Other writers add their changes to the same log.</li>
-      <li>The log sends each new change to one node, which saves it in the shared store.</li>
+      <li>
+        The log sends each new change to one node, which saves it in the database and in its own
+        memory.
+      </li>
       <li>A node shows its token. The reply says what it may read.</li>
       <li>A node sends a large file. The reply gives its address, which goes in the entry.</li>
     </ol>
     <details>
       <summary>Reveal diagram 1</summary>
       <p>
-        <strong>A chat application, in the browser.</strong> The nodes are two tabs. The shared
-        store is IndexedDB. The ordered log is the message stream.
+        <strong>A chat application, in the browser.</strong> The nodes are two tabs. The database is
+        IndexedDB. The ordered log is the message stream.
       </p>
     </details>
   </figure>
   <figure class="diagram">
+    <p class="problem">
+      Many buyers want the same few items. Each item must be sold only once, and only when the
+      payment has worked.
+    </p>
     <svg
       viewBox="0 0 400 258"
       role="img"
@@ -363,6 +381,10 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
     </details>
   </figure>
   <figure class="diagram">
+    <p class="problem">
+      Several writers change the same thing at the same moment. Each must see their own change at
+      once, and all of them must end with the same result.
+    </p>
     <svg
       viewBox="0 0 400 258"
       role="img"
@@ -564,10 +586,14 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
     </details>
   </figure>
   <figure class="diagram">
+    <p class="problem">
+      Many writers add to one shared record. Everyone must see the changes in the same order, and no
+      change may be lost, even when the network is down.
+    </p>
     <svg
       viewBox="0 0 400 332"
       role="img"
-      aria-label="Diagram 4. Two nodes save changes to one shared store and take outbox entries from it. Across a network, a node sends entries to an ordered log and gets a reply. Other writers use the same log, and the log sends new changes to one node. The nodes also call an identity service and a file store. The steps are listed below."
+      aria-label="Diagram 4. Two nodes save changes to a cluster-local database they share and take outbox entries from it. Across a network, a node sends entries to an ordered log and gets a reply. Other writers use the same log, and the log sends new changes to one node. The nodes also call an identity service and a file store. The steps are listed below."
       fill="none"
       stroke="currentColor"
       font-size="15"
@@ -575,25 +601,32 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
       <rect x="1" y="1" width="100" height="84" rx="4" />
       <text stroke="none" fill="currentColor" x="10" y="25">Node 1</text>
       <text stroke="none" fill="currentColor" class="detail" x="10" y="44" font-size="12">
-        copy in memory
+        recent changes
       </text>
-      <rect x="148" y="1" width="104" height="84" rx="4" />
-      <text stroke="none" fill="currentColor" x="157" y="25">Shared store</text>
-      <text stroke="none" fill="currentColor" class="detail" x="157" y="44" font-size="12">
-        local copy
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="60" font-size="12">
+        in memory
       </text>
-      <text stroke="none" fill="currentColor" class="detail" x="157" y="60" font-size="12">
+      <rect x="143" y="1" width="114" height="84" rx="4" />
+      <text stroke="none" fill="currentColor" x="152" y="21">Cluster-local</text>
+      <text stroke="none" fill="currentColor" x="152" y="38">database</text>
+      <text stroke="none" fill="currentColor" class="detail" x="152" y="56" font-size="12">
+        saved changes
+      </text>
+      <text stroke="none" fill="currentColor" class="detail" x="152" y="72" font-size="12">
         outbox
       </text>
       <rect x="299" y="1" width="100" height="84" rx="4" />
       <text stroke="none" fill="currentColor" x="308" y="25">Node 2</text>
       <text stroke="none" fill="currentColor" class="detail" x="308" y="44" font-size="12">
-        copy in memory
+        recent changes
       </text>
-      <path d="M101 26L148 26" />
-      <path d="M141 22L148 26L141 30" />
-      <path d="M299 26L252 26" />
-      <path d="M259 30L252 26L259 22" />
+      <text stroke="none" fill="currentColor" class="detail" x="308" y="60" font-size="12">
+        in memory
+      </text>
+      <path d="M101 26L143 26" />
+      <path d="M136 22L143 26L136 30" />
+      <path d="M299 26L257 26" />
+      <path d="M264 30L257 26L264 22" />
       <text
         stroke="none"
         fill="currentColor"
@@ -616,9 +649,9 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
       >
         A
       </text>
-      <path d="M148 58L101 58" />
+      <path d="M143 58L101 58" />
       <path d="M108 62L101 58L108 54" />
-      <path d="M252 58L299 58" />
+      <path d="M257 58L299 58" />
       <path d="M292 54L299 58L292 62" />
       <text
         stroke="none"
@@ -652,7 +685,7 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
         font-size="12"
         text-anchor="middle"
       >
-        network
+        network to other services
       </text>
       <path d="M14 85L14 197" />
       <path d="M10 190L14 197L18 190" />
@@ -717,10 +750,10 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
       <text stroke="none" fill="currentColor" class="detail" x="10" y="240" font-size="12">
         who may read
       </text>
-      <rect x="145" y="197" width="110" height="58" rx="4" />
-      <text stroke="none" fill="currentColor" x="154" y="221">Ordered log</text>
-      <text stroke="none" fill="currentColor" class="detail" x="154" y="240" font-size="12">
-        every change
+      <rect x="135" y="197" width="130" height="58" rx="4" />
+      <text stroke="none" fill="currentColor" x="144" y="221">Ordered log</text>
+      <text stroke="none" fill="currentColor" class="detail" x="144" y="240" font-size="12">
+        keeps every change
       </text>
       <rect x="289" y="197" width="110" height="58" rx="4" />
       <text stroke="none" fill="currentColor" x="298" y="221">File store</text>
@@ -749,7 +782,10 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
       <li>Either node takes the next entry from the outbox.</li>
       <li>It sends the entry. The reply gives the entry’s position in the log.</li>
       <li>Other writers add their changes to the same log.</li>
-      <li>The log sends each new change to one node, which saves it in the shared store.</li>
+      <li>
+        The log sends each new change to one node, which saves it in the database and in its own
+        memory.
+      </li>
       <li>A node shows its token. The reply says what it may read.</li>
       <li>A node sends a large file. The reply gives its address, which goes in the entry.</li>
     </ol>
@@ -757,11 +793,11 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
       <summary>Reveal diagram 4</summary>
       <p>
         <strong>A backend service on an event bus.</strong> The nodes are two instances of the
-        service. The shared store is its database. The ordered log is the bus.
+        service. They share one database. The ordered log is the bus.
       </p>
     </details>
   </figure>
-</div>
+</slide-show>
 
 <h2>Two of them are the same drawing</h2>
 
@@ -783,25 +819,32 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
     <rect x="1" y="1" width="100" height="84" rx="4" />
     <text stroke="none" fill="currentColor" x="10" y="25">Node 1</text>
     <text stroke="none" fill="currentColor" class="detail" x="10" y="44" font-size="12">
-      copy in memory
+      recent changes
     </text>
-    <rect x="148" y="1" width="104" height="84" rx="4" />
-    <text stroke="none" fill="currentColor" x="157" y="25">Shared store</text>
-    <text stroke="none" fill="currentColor" class="detail" x="157" y="44" font-size="12">
-      local copy
+    <text stroke="none" fill="currentColor" class="detail" x="10" y="60" font-size="12">
+      in memory
     </text>
-    <text stroke="none" fill="currentColor" class="detail" x="157" y="60" font-size="12">
+    <rect x="143" y="1" width="114" height="84" rx="4" />
+    <text stroke="none" fill="currentColor" x="152" y="21">Cluster-local</text>
+    <text stroke="none" fill="currentColor" x="152" y="38">database</text>
+    <text stroke="none" fill="currentColor" class="detail" x="152" y="56" font-size="12">
+      saved changes
+    </text>
+    <text stroke="none" fill="currentColor" class="detail" x="152" y="72" font-size="12">
       outbox
     </text>
     <rect x="299" y="1" width="100" height="84" rx="4" />
     <text stroke="none" fill="currentColor" x="308" y="25">Node 2</text>
     <text stroke="none" fill="currentColor" class="detail" x="308" y="44" font-size="12">
-      copy in memory
+      recent changes
     </text>
-    <path d="M101 26L148 26" />
-    <path d="M141 22L148 26L141 30" />
-    <path d="M299 26L252 26" />
-    <path d="M259 30L252 26L259 22" />
+    <text stroke="none" fill="currentColor" class="detail" x="308" y="60" font-size="12">
+      in memory
+    </text>
+    <path d="M101 26L143 26" />
+    <path d="M136 22L143 26L136 30" />
+    <path d="M299 26L257 26" />
+    <path d="M264 30L257 26L264 22" />
     <text
       stroke="none"
       fill="currentColor"
@@ -824,9 +867,9 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
     >
       A
     </text>
-    <path d="M148 58L101 58" />
+    <path d="M143 58L101 58" />
     <path d="M108 62L101 58L108 54" />
-    <path d="M252 58L299 58" />
+    <path d="M257 58L299 58" />
     <path d="M292 54L299 58L292 62" />
     <text
       stroke="none"
@@ -860,7 +903,7 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
       font-size="12"
       text-anchor="middle"
     >
-      network
+      network to other services
     </text>
     <path d="M14 85L14 197" />
     <path d="M10 190L14 197L18 190" />
@@ -925,10 +968,10 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
     <text stroke="none" fill="currentColor" class="detail" x="10" y="240" font-size="12">
       who may read
     </text>
-    <rect x="145" y="197" width="110" height="58" rx="4" />
-    <text stroke="none" fill="currentColor" x="154" y="221">Ordered log</text>
-    <text stroke="none" fill="currentColor" class="detail" x="154" y="240" font-size="12">
-      every change
+    <rect x="135" y="197" width="130" height="58" rx="4" />
+    <text stroke="none" fill="currentColor" x="144" y="221">Ordered log</text>
+    <text stroke="none" fill="currentColor" class="detail" x="144" y="240" font-size="12">
+      keeps every change
     </text>
     <rect x="289" y="197" width="110" height="58" rx="4" />
     <text stroke="none" fill="currentColor" x="298" y="221">File store</text>
@@ -993,7 +1036,10 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
     <li>Either node takes the next entry from the outbox.</li>
     <li>It sends the entry. The reply gives the entry’s position in the log.</li>
     <li>Other writers add their changes to the same log.</li>
-    <li>The log sends each new change to one node, which saves it in the shared store.</li>
+    <li>
+      The log sends each new change to one node, which saves it in the database and in its own
+      memory.
+    </li>
     <li>A node shows its token. The reply says what it may read.</li>
     <li>A node sends a large file. The reply gives its address, which goes in the entry.</li>
   </ol>
@@ -1008,12 +1054,12 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
 
 <ol>
   <li>
-    <strong>Between the nodes, after E.</strong> One node learns of a change and the other keeps a
-    stale copy.
+    <strong>Between the nodes, after E.</strong> One node learns of a change and the other still has
+    the old data in memory.
   </li>
   <li>
-    <strong>At the shared store, in B.</strong> Both nodes take the same item from the outbox: a
-    race condition.
+    <strong>At the database, in B.</strong> Both nodes take the same item from the outbox: a race
+    condition.
   </li>
   <li>
     <strong>On the network, in the reply to C.</strong> Replies arrive late, in the wrong order or
@@ -1043,7 +1089,7 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
   <svg
     viewBox="0 0 400 332"
     role="img"
-    aria-label="The same diagram with the labels of a chat application. The nodes are tabs, the shared store is IndexedDB, the network is the internet, the services are sign-in, messages and files, and the other writers are other people. The letters and numbers are in the same places."
+    aria-label="The same diagram with the labels of a chat application. The nodes are tabs, the database is IndexedDB, the network is the internet, the services are sign-in, messages and files, and the other writers are other people. The letters and numbers are in the same places."
     fill="none"
     stroke="currentColor"
     font-size="15"
@@ -1051,25 +1097,31 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
     <rect x="1" y="1" width="100" height="84" rx="4" />
     <text stroke="none" fill="currentColor" x="10" y="25">Tab 1</text>
     <text stroke="none" fill="currentColor" class="detail" x="10" y="44" font-size="12">
-      component state
+      recent messages
     </text>
-    <rect x="148" y="1" width="104" height="84" rx="4" />
-    <text stroke="none" fill="currentColor" x="157" y="25">IndexedDB</text>
-    <text stroke="none" fill="currentColor" class="detail" x="157" y="44" font-size="12">
+    <text stroke="none" fill="currentColor" class="detail" x="10" y="60" font-size="12">
+      in memory
+    </text>
+    <rect x="143" y="1" width="114" height="84" rx="4" />
+    <text stroke="none" fill="currentColor" x="152" y="25">IndexedDB</text>
+    <text stroke="none" fill="currentColor" class="detail" x="152" y="44" font-size="12">
       messages
     </text>
-    <text stroke="none" fill="currentColor" class="detail" x="157" y="60" font-size="12">
+    <text stroke="none" fill="currentColor" class="detail" x="152" y="60" font-size="12">
       outbox
     </text>
     <rect x="299" y="1" width="100" height="84" rx="4" />
     <text stroke="none" fill="currentColor" x="308" y="25">Tab 2</text>
     <text stroke="none" fill="currentColor" class="detail" x="308" y="44" font-size="12">
-      component state
+      recent messages
     </text>
-    <path d="M101 26L148 26" />
-    <path d="M141 22L148 26L141 30" />
-    <path d="M299 26L252 26" />
-    <path d="M259 30L252 26L259 22" />
+    <text stroke="none" fill="currentColor" class="detail" x="308" y="60" font-size="12">
+      in memory
+    </text>
+    <path d="M101 26L143 26" />
+    <path d="M136 22L143 26L136 30" />
+    <path d="M299 26L257 26" />
+    <path d="M264 30L257 26L264 22" />
     <text
       stroke="none"
       fill="currentColor"
@@ -1092,9 +1144,9 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
     >
       A
     </text>
-    <path d="M148 58L101 58" />
+    <path d="M143 58L101 58" />
     <path d="M108 62L101 58L108 54" />
-    <path d="M252 58L299 58" />
+    <path d="M257 58L299 58" />
     <path d="M292 54L299 58L292 62" />
     <text
       stroke="none"
@@ -1193,10 +1245,10 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
     <text stroke="none" fill="currentColor" class="detail" x="10" y="240" font-size="12">
       who may read
     </text>
-    <rect x="145" y="197" width="110" height="58" rx="4" />
-    <text stroke="none" fill="currentColor" x="154" y="221">Messages</text>
-    <text stroke="none" fill="currentColor" class="detail" x="154" y="240" font-size="12">
-      every message
+    <rect x="135" y="197" width="130" height="58" rx="4" />
+    <text stroke="none" fill="currentColor" x="144" y="221">Messages</text>
+    <text stroke="none" fill="currentColor" class="detail" x="144" y="240" font-size="12">
+      keeps every message
     </text>
     <rect x="289" y="197" width="110" height="58" rx="4" />
     <text stroke="none" fill="currentColor" x="298" y="221">Files</text>
@@ -1261,7 +1313,10 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
     <li>Either tab takes the next entry from the outbox.</li>
     <li>It sends the message. The reply gives the message’s position in the conversation.</li>
     <li>Other people send messages to the same conversation.</li>
-    <li>One tab holds the connection. It receives each new message and saves it in IndexedDB.</li>
+    <li>
+      One tab holds the connection. It receives each new message and saves it in IndexedDB and in
+      its own memory.
+    </li>
     <li>A tab shows its token. The reply says which conversations it may read.</li>
     <li>A tab uploads an image. The reply gives its address, which goes in the message.</li>
   </ol>

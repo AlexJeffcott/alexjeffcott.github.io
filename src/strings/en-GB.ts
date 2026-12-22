@@ -22,6 +22,7 @@ export const strings: Strings = {
   codeSample: (file) => `Code sample: ${file}`,
   codeCopied: 'Copied',
   copyFailed: 'Copy failed',
+  slideShow: { previous: 'Previous', next: 'Next' },
   tokenRace: {
     label: 'Token race demo',
     intro:

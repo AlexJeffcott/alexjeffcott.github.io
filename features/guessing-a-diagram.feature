@@ -24,3 +24,31 @@ Feature: Guessing a diagram
     When they reveal diagram 1 with the keyboard
     Then they see the answer "A browser tab."
     And an automated check finds no WCAG 2.2 AA violations
+
+  Scenario: The arrows move one diagram at a time
+    Given a visitor is on the post "Second post"
+    Then "Diagram 1" fills the width of the article
+    And the "Previous" arrow is off
+    When they press the "Next" arrow
+    Then "Diagram 2" fills the width of the article
+    And the arrows name "Diagram 2"
+    And the "Next" arrow is off
+    When they press the "Previous" arrow
+    Then "Diagram 1" fills the width of the article
+
+  Scenario: The arrows follow a visitor who scrolls by hand
+    Given a visitor is on the post "Second post"
+    When they scroll to "Diagram 2"
+    Then the arrows name "Diagram 2"
+    And the "Next" arrow is off
+
+  Scenario: The arrows work right to left
+    Given a visitor is on the post "Second post"
+    And the page is laid out right to left
+    When they press the "Next" arrow
+    Then "Diagram 2" fills the width of the article
+
+  Scenario: The arrows are not shown when JavaScript is turned off
+    Given the visitor's browser runs no JavaScript
+    When a visitor opens the post "Second post"
+    Then they see no arrows

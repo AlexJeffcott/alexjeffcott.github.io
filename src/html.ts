@@ -1,6 +1,7 @@
 import { Fragment, h, type ComponentChild, type VNode } from 'preact';
 import { parseFragment, type DefaultTreeAdapterMap } from 'parse5';
 import type { Strings } from './strings/types.ts';
+import { SlideShow } from './views/SlideShow.tsx';
 import { TokenRace } from './views/TokenRace.tsx';
 
 type Node = DefaultTreeAdapterMap['childNode'];
@@ -132,6 +133,24 @@ function codeSample(element: Element, options: HtmlOptions): VNode {
   );
 }
 
+function slideShow(element: Element, options: HtmlOptions): ComponentChild {
+  const label = element.attrs.find((attribute) => attribute.name === 'aria-label')?.value ?? '';
+  if (label === '') throw new Error(`${options.source}: <slide-show> needs an aria-label`);
+  for (const child of element.childNodes) {
+    const blank =
+      child.nodeName === '#comment' ||
+      (child.nodeName === '#text' && (child as { value: string }).value.trim() === '');
+    if (!blank && child.nodeName !== 'figure') {
+      throw new Error(`${options.source}: <slide-show> holds only <figure> elements`);
+    }
+  }
+  return h(
+    SlideShow,
+    { label, strings: options.strings.slideShow },
+    ...element.childNodes.map((child) => convert(child, options)),
+  );
+}
+
 function convert(node: Node, options: HtmlOptions): ComponentChild {
   if (node.nodeName === '#text') return (node as { value: string }).value;
   if (node.nodeName === '#comment') return null;
@@ -144,6 +163,7 @@ function convert(node: Node, options: HtmlOptions): ComponentChild {
   }
   if (name === 'code-sample') return codeSample(element, options);
   if (name === 'token-race') return tokenRace(element, options);
+  if (name === 'slide-show') return slideShow(element, options);
   const props = attributesOf(element, options.source);
   if (LEFT_TO_RIGHT.has(name) && props.dir === undefined) props.dir = 'ltr';
   return h(name, props, ...childrenOf(element).map((child) => convert(child, options)));

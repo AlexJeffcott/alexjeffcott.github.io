@@ -180,3 +180,22 @@ describe('code-sample', () => {
     expect(() => html('<code-sample src="a.ts"></code-sample>', fail)).toThrow('no such file');
   });
 });
+
+describe('slide-show', () => {
+  test('puts the figures in a named region after hidden arrows', () => {
+    const out = html(
+      '<slide-show aria-label="Two"><figure>a</figure><figure>b</figure></slide-show>',
+    );
+    expect(out).toContain('<div class="slide-controls" hidden>');
+    expect(out).toContain('aria-label="Previous"');
+    expect(out).toContain('aria-label="Next"');
+    expect(out).toContain(
+      '<div class="slides" role="region" aria-label="Two" tabindex="0"><figure>a</figure><figure>b</figure></div>',
+    );
+  });
+
+  test('refuses a missing label and anything but figures', () => {
+    expect(() => html('<slide-show><figure>a</figure></slide-show>')).toThrow('aria-label');
+    expect(() => html('<slide-show aria-label="x"><p>a</p></slide-show>')).toThrow('<figure>');
+  });
+});
