@@ -394,6 +394,88 @@ svg {
   block-size: auto;
 }
 
+figure {
+  margin-inline: 0;
+}
+
+figcaption {
+  margin-block-start: 0.75em;
+  color: var(--muted);
+  font-size: 0.875em;
+}
+
+.diagram svg {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 28rem;
+  margin-inline: auto;
+}
+
+.diagram figcaption {
+  max-inline-size: 32rem;
+  margin-inline: auto;
+}
+
+.diagram .detail {
+  fill: var(--muted);
+}
+
+.diagram .mark {
+  color: var(--accent);
+  stroke: currentColor;
+  font-weight: 700;
+}
+
+.diagram .mark circle {
+  fill: var(--bg);
+}
+
+.diagram .step {
+  font-weight: 700;
+}
+
+.diagram .steps {
+  max-inline-size: 32rem;
+  margin-block: 0.75em 0;
+  margin-inline: auto;
+  font-size: 0.875em;
+}
+
+.diagrams {
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-block-end: 1rem;
+}
+
+.diagrams > .diagram {
+  flex: 0 0 min(88%, 28rem);
+  margin: 0;
+  padding: 1rem;
+  border-radius: 0.375rem;
+  background: var(--surface);
+  scroll-snap-align: start;
+}
+
+.diagrams:focus-visible {
+  outline-offset: -2px;
+}
+
+.diagrams details {
+  margin-block-start: 0.5em;
+  font-size: 0.875em;
+}
+
+.diagrams summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.diagrams details p {
+  margin-block: 0.5em 0;
+}
+
 copy-code {
   display: grid;
   grid-template-columns: 1fr auto;
