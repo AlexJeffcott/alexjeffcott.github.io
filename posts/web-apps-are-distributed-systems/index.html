@@ -379,12 +379,14 @@
 <ol>
   <li>
     You read a message in one tab, and the other tab still shows it as unread. Each tab keeps its
-    own copy of the chat, and only one copy changed.
+    own copy of the chat, and only one copy changed. The same bug fits inside one tab: you read a
+    reply in a thread, and the thread list beside it still shows it as unread, because each view
+    keeps its own copy.
   </li>
   <li>
-    Your laptop wakes from sleep, and the chat has a hole in it. Three messages arrived while the
-    connection was down, and the tab does not know that it missed them. If it asks for the recent
-    messages again, the ones it already had can appear twice.
+    Your laptop wakes from sleep, and the chat has a hole in it. Eighty messages arrived while the
+    connection was down. The tab asks for the latest fifty, and nothing tells it that thirty more
+    are missing.
   </li>
   <li>
     You send a message on a train, and the app says “failed”. You press send again, and your friend
