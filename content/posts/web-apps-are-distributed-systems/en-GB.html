@@ -5,21 +5,21 @@ summary: Two tabs, a service worker and five APIs are a distributed system. Many
 ---
 
 <p>
-  Open the same web application in two tabs. Log out in the first. The second still has your data in
-  memory, a request in flight and a cheerful avatar in the corner. Nobody has told it that the
-  session is over.
+  Open a web application in two tabs and log out in the first. The second still shows your name and
+  your data, and it will go on showing them until it asks the server for something and is refused.
 </p>
 
 <p>
-  Most teams would file that as an edge case. I think it is a glimpse of what a web application is:
-  several processes, each with its own idea of the truth, sharing storage and talking over a network
-  that drops messages.
+  The two tabs are separate processes. Each took its own copy of the data when it loaded, and
+  neither hears about a change in the other unless somebody writes the code to tell it. Add a
+  service worker and a few APIs, and you have a distributed system: several processes that keep
+  copies of the same data and send messages over a network that sometimes loses them.
 </p>
 
 <p>
   Leslie Lamport
   <a href="https://www.microsoft.com/en-us/research/publication/distribution/"
-    >described the condition in 1987</a
+    >described such systems in 1987</a
   >:
 </p>
 
@@ -31,7 +31,8 @@ summary: Two tabs, a service worker and five APIs are a distributed system. Many
 </blockquote>
 
 <p>
-  Anyone whose page has gone blank because a feature flag service was down has met that computer.
+  If a feature flag service has ever gone down and left your users with a blank page, you have
+  worked on one.
 </p>
 
 <h2>The same shape</h2>
