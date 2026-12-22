@@ -1,5 +1,7 @@
 # Structure of the new post
 
+**Under revision, 2026-12-22.** AJT wants the post to argue from the backend to frontend analogy and the two cultures, with fewer specific examples. The proposed outline is the section list in `../en-GB.html`. The table below is the earlier outline.
+
 Chosen by AJT on 2026-12-22. The reader is any programmer. The post starts from the claim and the reader, not from the older post or the talk.
 
 **Claim.** One ordinary browser page is already a distributed system. Backend developers are taught these problems as a subject with a name; frontend developers meet them as unrelated bugs.
