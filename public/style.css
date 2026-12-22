@@ -377,8 +377,11 @@ td {
 }
 
 th {
-  border-block-end-color: var(--muted);
   font-weight: 700;
+}
+
+th:not([scope='row']) {
+  border-block-end-color: var(--muted);
 }
 
 :is(th, td):last-child {
