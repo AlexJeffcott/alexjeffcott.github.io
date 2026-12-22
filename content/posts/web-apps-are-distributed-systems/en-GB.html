@@ -15,30 +15,37 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
 <slide-show aria-label="Four system diagrams">
   <figure class="diagram">
     <p class="problem">
-      Many writers, in groups, add to shared records. Every member of a group must see its changes
-      in the same order, and no change may be lost, even when the network is down.
+      Many writers add to shared records. The writers are in groups of two or more, and each can be
+      in many groups. Every member of a group must see its changes in the same order, and no change
+      may be lost, even when the network is down.
     </p>
     <svg
-      viewBox="0 0 400 572"
+      viewBox="0 0 400 672"
       role="img"
-      aria-label="Diagram 1. There are two clusters with the same parts. In each, two nodes save changes to a cluster-local database they share and take outbox entries from it. All the nodes connect to a network, and every service is on the other side of it. Through the network, any node sends entries to ordered logs, one for each group, and gets a reply. The logs send new changes to one node in each member’s cluster. Any node also asks the logs for older changes, and calls an identity service and a file store. Only the logs use the remote database: they write to it and read from it."
+      aria-label="Diagram 1. There are two clusters with the same parts. In each, two nodes read and write a cluster-local database they share. It holds saved changes, an outbox and an inbox. Two lines join the database to one worker. The worker sends outbox entries through the network to ordered logs, one for each group, and receives new changes from them into the inbox. The nodes use the network to reach an identity service and a file store. Only the logs use the remote database."
       fill="none"
       stroke="currentColor"
       font-size="15"
     >
       <path d="M113 70L143 70" />
       <path d="M257 70L287 70" />
-      <path d="M57 112L57 149" />
-      <path d="M343 112L343 149" />
-      <path d="M45 183L45 263" />
-      <path d="M202 183L202 263" />
-      <path d="M357 183L357 263" />
-      <path d="M202 337L202 365" />
-      <path d="M95 183L95 478" />
-      <path d="M309 183L309 478" />
-      <path d="M113 519L143 519" />
-      <path d="M257 519L287 519" />
-      <rect x="1" y="1" width="398" height="120" rx="4" />
+      <path d="M57 112L57 219" />
+      <path d="M343 112L343 219" />
+      <path d="M175 112L175 140" />
+      <path d="M225 112L225 140" />
+      <path d="M200 182L200 219" />
+      <path d="M45 253L45 313" />
+      <path d="M208 253L208 313" />
+      <path d="M357 253L357 313" />
+      <path d="M208 387L208 415" />
+      <path d="M93 253L93 578" />
+      <path d="M309 253L309 578" />
+      <path d="M105 253L105 484L200 484L200 508" />
+      <path d="M175 550L175 578" />
+      <path d="M225 550L225 578" />
+      <path d="M113 619L143 619" />
+      <path d="M257 619L287 619" />
+      <rect x="1" y="1" width="398" height="190" rx="4" />
       <text stroke="none" fill="currentColor" x="10" y="20" font-size="15">Cluster 1</text>
       <rect x="9" y="29" width="104" height="83" rx="4" />
       <text stroke="none" fill="currentColor" x="18" y="53" font-size="15">Node 1</text>
@@ -63,67 +70,74 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
         saved changes
       </text>
       <text stroke="none" fill="currentColor" class="detail" x="152" y="100" font-size="12">
-        outbox
+        outbox, inbox
       </text>
-
-      <rect x="1" y="149" width="398" height="34" rx="4" />
-      <text stroke="none" fill="currentColor" x="200" y="171" font-size="15" text-anchor="middle">
+      <rect x="143" y="140" width="114" height="42" rx="4" />
+      <text stroke="none" fill="currentColor" x="152" y="158" font-size="15">Worker</text>
+      <text stroke="none" fill="currentColor" class="detail" x="152" y="174" font-size="12">
+        sends, receives
+      </text>
+      <rect x="1" y="219" width="398" height="34" rx="4" />
+      <text stroke="none" fill="currentColor" x="200" y="241" font-size="15" text-anchor="middle">
         Network
       </text>
-      <rect x="1" y="263" width="88" height="74" rx="4" />
-      <text stroke="none" fill="currentColor" x="10" y="287" font-size="15">Identity</text>
-      <text stroke="none" fill="currentColor" class="detail" x="10" y="303" font-size="12">
+      <rect x="1" y="313" width="84" height="74" rx="4" />
+      <text stroke="none" fill="currentColor" x="10" y="337" font-size="15">Identity</text>
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="353" font-size="12">
         sign-in,
       </text>
-      <text stroke="none" fill="currentColor" class="detail" x="10" y="317" font-size="12">
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="367" font-size="12">
         permissions,
       </text>
-      <text stroke="none" fill="currentColor" class="detail" x="10" y="331" font-size="12">
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="381" font-size="12">
         user settings
       </text>
-
-      <rect x="101" y="263" width="202" height="74" rx="4" />
-      <text stroke="none" fill="currentColor" x="110" y="287" font-size="15">Ordered logs</text>
-      <text stroke="none" fill="currentColor" class="detail" x="110" y="306" font-size="12">
+      <rect x="113" y="313" width="190" height="74" rx="4" />
+      <text stroke="none" fill="currentColor" x="122" y="337" font-size="15">Ordered logs</text>
+      <text stroke="none" fill="currentColor" class="detail" x="122" y="356" font-size="12">
         one for each group
       </text>
-      <rect x="101" y="365" width="202" height="52" rx="4" />
-      <text stroke="none" fill="currentColor" x="110" y="387" font-size="15">Remote database</text>
-      <text stroke="none" fill="currentColor" class="detail" x="110" y="405" font-size="12">
+      <rect x="113" y="415" width="190" height="52" rx="4" />
+      <text stroke="none" fill="currentColor" x="122" y="437" font-size="15">Remote database</text>
+      <text stroke="none" fill="currentColor" class="detail" x="122" y="455" font-size="12">
         all changes
       </text>
-      <rect x="315" y="263" width="84" height="74" rx="4" />
-      <text stroke="none" fill="currentColor" x="324" y="287" font-size="15">File store</text>
-      <text stroke="none" fill="currentColor" class="detail" x="324" y="306" font-size="12">
+      <rect x="315" y="313" width="84" height="74" rx="4" />
+      <text stroke="none" fill="currentColor" x="324" y="337" font-size="15">File store</text>
+      <text stroke="none" fill="currentColor" class="detail" x="324" y="356" font-size="12">
         large objects
       </text>
-
-      <rect x="1" y="450" width="398" height="120" rx="4" />
-      <text stroke="none" fill="currentColor" x="10" y="469" font-size="15">Cluster 2</text>
-      <rect x="9" y="478" width="104" height="83" rx="4" />
-      <text stroke="none" fill="currentColor" x="18" y="502" font-size="15">Node 1</text>
-      <text stroke="none" fill="currentColor" class="detail" x="18" y="521" font-size="12">
+      <rect x="1" y="500" width="398" height="170" rx="4" />
+      <text stroke="none" fill="currentColor" x="10" y="519" font-size="15">Cluster 2</text>
+      <rect x="143" y="508" width="114" height="42" rx="4" />
+      <text stroke="none" fill="currentColor" x="152" y="526" font-size="15">Worker</text>
+      <text stroke="none" fill="currentColor" class="detail" x="152" y="542" font-size="12">
+        sends, receives
+      </text>
+      <rect x="9" y="578" width="104" height="83" rx="4" />
+      <text stroke="none" fill="currentColor" x="18" y="602" font-size="15">Node 1</text>
+      <text stroke="none" fill="currentColor" class="detail" x="18" y="621" font-size="12">
         in-memory
       </text>
-      <text stroke="none" fill="currentColor" class="detail" x="18" y="537" font-size="12">
+      <text stroke="none" fill="currentColor" class="detail" x="18" y="637" font-size="12">
         cache
       </text>
-      <rect x="287" y="478" width="104" height="83" rx="4" />
-      <text stroke="none" fill="currentColor" x="296" y="502" font-size="15">Node 2</text>
-      <text stroke="none" fill="currentColor" class="detail" x="296" y="521" font-size="12">
+      <rect x="287" y="578" width="104" height="83" rx="4" />
+      <text stroke="none" fill="currentColor" x="296" y="602" font-size="15">Node 2</text>
+      <text stroke="none" fill="currentColor" class="detail" x="296" y="621" font-size="12">
         in-memory
       </text>
-      <text stroke="none" fill="currentColor" class="detail" x="296" y="537" font-size="12">
+      <text stroke="none" fill="currentColor" class="detail" x="296" y="637" font-size="12">
         cache
       </text>
-      <rect x="143" y="478" width="114" height="83" rx="4" />
-      <text stroke="none" fill="currentColor" x="152" y="498" font-size="15">Cluster-local</text>
-      <text stroke="none" fill="currentColor" x="152" y="515" font-size="15">database</text>
-      <text stroke="none" fill="currentColor" class="detail" x="152" y="533" font-size="12">
+      <rect x="143" y="578" width="114" height="83" rx="4" />
+      <text stroke="none" fill="currentColor" x="152" y="598" font-size="15">Cluster-local</text>
+      <text stroke="none" fill="currentColor" x="152" y="615" font-size="15">database</text>
+      <text stroke="none" fill="currentColor" class="detail" x="152" y="633" font-size="12">
         saved changes
       </text>
-      <text stroke="none" fill="currentColor" class="detail" x="152" y="549" font-size="12">
-        outbox
+      <text stroke="none" fill="currentColor" class="detail" x="152" y="649" font-size="12">
+        outbox, inbox
       </text>
     </svg>
     <figcaption>Diagram 1</figcaption>
@@ -131,10 +145,11 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
       <summary>Reveal what it is</summary>
       <p>
         <strong>A chat application, in the browser.</strong> Each cluster is one person’s browser.
-        The nodes are two tabs. The cluster-local database is IndexedDB. The writers are people, and
-        a group is the people in one chat. Each chat has its own ordered log, which holds its
-        messages in order. The remote database holds the message history. The file store holds
-        photos and videos.
+        The nodes are two tabs. The cluster-local database is IndexedDB, and the worker is a shared
+        worker, which all the tabs of one app can use. The writers are people, and a group is the
+        people in one chat. Each person has many chats, and a chat can have many people. Each chat
+        has its own ordered log, which holds its messages in order. The remote database holds the
+        message history. The file store holds photos and videos.
       </p>
     </details>
   </figure>
@@ -287,30 +302,37 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
   </figure>
   <figure class="diagram">
     <p class="problem">
-      Many writers, in groups, add to shared records. Every member of a group must see its changes
-      in the same order, and no change may be lost, even when the network is down.
+      Many writers add to shared records. The writers are in groups of two or more, and each can be
+      in many groups. Every member of a group must see its changes in the same order, and no change
+      may be lost, even when the network is down.
     </p>
     <svg
-      viewBox="0 0 400 572"
+      viewBox="0 0 400 672"
       role="img"
-      aria-label="Diagram 4. There are two clusters with the same parts. In each, two nodes save changes to a cluster-local database they share and take outbox entries from it. All the nodes connect to a network, and every service is on the other side of it. Through the network, any node sends entries to ordered logs, one for each group, and gets a reply. The logs send new changes to one node in each member’s cluster. Any node also asks the logs for older changes, and calls an identity service and a file store. Only the logs use the remote database: they write to it and read from it."
+      aria-label="Diagram 4. There are two clusters with the same parts. In each, two nodes read and write a cluster-local database they share. It holds saved changes, an outbox and an inbox. Two lines join the database to one worker. The worker sends outbox entries through the network to ordered logs, one for each group, and receives new changes from them into the inbox. The nodes use the network to reach an identity service and a file store. Only the logs use the remote database."
       fill="none"
       stroke="currentColor"
       font-size="15"
     >
       <path d="M113 70L143 70" />
       <path d="M257 70L287 70" />
-      <path d="M57 112L57 149" />
-      <path d="M343 112L343 149" />
-      <path d="M45 183L45 263" />
-      <path d="M202 183L202 263" />
-      <path d="M357 183L357 263" />
-      <path d="M202 337L202 365" />
-      <path d="M95 183L95 478" />
-      <path d="M309 183L309 478" />
-      <path d="M113 519L143 519" />
-      <path d="M257 519L287 519" />
-      <rect x="1" y="1" width="398" height="120" rx="4" />
+      <path d="M57 112L57 219" />
+      <path d="M343 112L343 219" />
+      <path d="M175 112L175 140" />
+      <path d="M225 112L225 140" />
+      <path d="M200 182L200 219" />
+      <path d="M45 253L45 313" />
+      <path d="M208 253L208 313" />
+      <path d="M357 253L357 313" />
+      <path d="M208 387L208 415" />
+      <path d="M93 253L93 578" />
+      <path d="M309 253L309 578" />
+      <path d="M105 253L105 484L200 484L200 508" />
+      <path d="M175 550L175 578" />
+      <path d="M225 550L225 578" />
+      <path d="M113 619L143 619" />
+      <path d="M257 619L287 619" />
+      <rect x="1" y="1" width="398" height="190" rx="4" />
       <text stroke="none" fill="currentColor" x="10" y="20" font-size="15">Cluster 1</text>
       <rect x="9" y="29" width="104" height="83" rx="4" />
       <text stroke="none" fill="currentColor" x="18" y="53" font-size="15">Node 1</text>
@@ -335,67 +357,74 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
         saved changes
       </text>
       <text stroke="none" fill="currentColor" class="detail" x="152" y="100" font-size="12">
-        outbox
+        outbox, inbox
       </text>
-
-      <rect x="1" y="149" width="398" height="34" rx="4" />
-      <text stroke="none" fill="currentColor" x="200" y="171" font-size="15" text-anchor="middle">
+      <rect x="143" y="140" width="114" height="42" rx="4" />
+      <text stroke="none" fill="currentColor" x="152" y="158" font-size="15">Worker</text>
+      <text stroke="none" fill="currentColor" class="detail" x="152" y="174" font-size="12">
+        sends, receives
+      </text>
+      <rect x="1" y="219" width="398" height="34" rx="4" />
+      <text stroke="none" fill="currentColor" x="200" y="241" font-size="15" text-anchor="middle">
         Network
       </text>
-      <rect x="1" y="263" width="88" height="74" rx="4" />
-      <text stroke="none" fill="currentColor" x="10" y="287" font-size="15">Identity</text>
-      <text stroke="none" fill="currentColor" class="detail" x="10" y="303" font-size="12">
+      <rect x="1" y="313" width="84" height="74" rx="4" />
+      <text stroke="none" fill="currentColor" x="10" y="337" font-size="15">Identity</text>
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="353" font-size="12">
         sign-in,
       </text>
-      <text stroke="none" fill="currentColor" class="detail" x="10" y="317" font-size="12">
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="367" font-size="12">
         permissions,
       </text>
-      <text stroke="none" fill="currentColor" class="detail" x="10" y="331" font-size="12">
+      <text stroke="none" fill="currentColor" class="detail" x="10" y="381" font-size="12">
         user settings
       </text>
-
-      <rect x="101" y="263" width="202" height="74" rx="4" />
-      <text stroke="none" fill="currentColor" x="110" y="287" font-size="15">Ordered logs</text>
-      <text stroke="none" fill="currentColor" class="detail" x="110" y="306" font-size="12">
+      <rect x="113" y="313" width="190" height="74" rx="4" />
+      <text stroke="none" fill="currentColor" x="122" y="337" font-size="15">Ordered logs</text>
+      <text stroke="none" fill="currentColor" class="detail" x="122" y="356" font-size="12">
         one for each group
       </text>
-      <rect x="101" y="365" width="202" height="52" rx="4" />
-      <text stroke="none" fill="currentColor" x="110" y="387" font-size="15">Remote database</text>
-      <text stroke="none" fill="currentColor" class="detail" x="110" y="405" font-size="12">
+      <rect x="113" y="415" width="190" height="52" rx="4" />
+      <text stroke="none" fill="currentColor" x="122" y="437" font-size="15">Remote database</text>
+      <text stroke="none" fill="currentColor" class="detail" x="122" y="455" font-size="12">
         all changes
       </text>
-      <rect x="315" y="263" width="84" height="74" rx="4" />
-      <text stroke="none" fill="currentColor" x="324" y="287" font-size="15">File store</text>
-      <text stroke="none" fill="currentColor" class="detail" x="324" y="306" font-size="12">
+      <rect x="315" y="313" width="84" height="74" rx="4" />
+      <text stroke="none" fill="currentColor" x="324" y="337" font-size="15">File store</text>
+      <text stroke="none" fill="currentColor" class="detail" x="324" y="356" font-size="12">
         large objects
       </text>
-
-      <rect x="1" y="450" width="398" height="120" rx="4" />
-      <text stroke="none" fill="currentColor" x="10" y="469" font-size="15">Cluster 2</text>
-      <rect x="9" y="478" width="104" height="83" rx="4" />
-      <text stroke="none" fill="currentColor" x="18" y="502" font-size="15">Node 1</text>
-      <text stroke="none" fill="currentColor" class="detail" x="18" y="521" font-size="12">
+      <rect x="1" y="500" width="398" height="170" rx="4" />
+      <text stroke="none" fill="currentColor" x="10" y="519" font-size="15">Cluster 2</text>
+      <rect x="143" y="508" width="114" height="42" rx="4" />
+      <text stroke="none" fill="currentColor" x="152" y="526" font-size="15">Worker</text>
+      <text stroke="none" fill="currentColor" class="detail" x="152" y="542" font-size="12">
+        sends, receives
+      </text>
+      <rect x="9" y="578" width="104" height="83" rx="4" />
+      <text stroke="none" fill="currentColor" x="18" y="602" font-size="15">Node 1</text>
+      <text stroke="none" fill="currentColor" class="detail" x="18" y="621" font-size="12">
         in-memory
       </text>
-      <text stroke="none" fill="currentColor" class="detail" x="18" y="537" font-size="12">
+      <text stroke="none" fill="currentColor" class="detail" x="18" y="637" font-size="12">
         cache
       </text>
-      <rect x="287" y="478" width="104" height="83" rx="4" />
-      <text stroke="none" fill="currentColor" x="296" y="502" font-size="15">Node 2</text>
-      <text stroke="none" fill="currentColor" class="detail" x="296" y="521" font-size="12">
+      <rect x="287" y="578" width="104" height="83" rx="4" />
+      <text stroke="none" fill="currentColor" x="296" y="602" font-size="15">Node 2</text>
+      <text stroke="none" fill="currentColor" class="detail" x="296" y="621" font-size="12">
         in-memory
       </text>
-      <text stroke="none" fill="currentColor" class="detail" x="296" y="537" font-size="12">
+      <text stroke="none" fill="currentColor" class="detail" x="296" y="637" font-size="12">
         cache
       </text>
-      <rect x="143" y="478" width="114" height="83" rx="4" />
-      <text stroke="none" fill="currentColor" x="152" y="498" font-size="15">Cluster-local</text>
-      <text stroke="none" fill="currentColor" x="152" y="515" font-size="15">database</text>
-      <text stroke="none" fill="currentColor" class="detail" x="152" y="533" font-size="12">
+      <rect x="143" y="578" width="114" height="83" rx="4" />
+      <text stroke="none" fill="currentColor" x="152" y="598" font-size="15">Cluster-local</text>
+      <text stroke="none" fill="currentColor" x="152" y="615" font-size="15">database</text>
+      <text stroke="none" fill="currentColor" class="detail" x="152" y="633" font-size="12">
         saved changes
       </text>
-      <text stroke="none" fill="currentColor" class="detail" x="152" y="549" font-size="12">
-        outbox
+      <text stroke="none" fill="currentColor" class="detail" x="152" y="649" font-size="12">
+        outbox, inbox
       </text>
     </svg>
     <figcaption>Diagram 4</figcaption>
@@ -403,33 +432,36 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
       <summary>Reveal what it is</summary>
       <p>
         <strong>A backend service on an event bus.</strong> Each cluster is one region. The nodes
-        are two instances of the service, and they share the region’s database. The ordered logs are
-        the topics on the bus, and the members of a group are the regions that subscribe to a topic.
-        The remote database holds the full history.
+        are two instances of the service, and they share the region’s database. The worker is a
+        background process that moves entries between that database and the bus. The ordered logs
+        are the topics on the bus, and the members of a group are the regions that subscribe to a
+        topic. The remote database holds the full history.
       </p>
     </details>
   </figure>
 </slide-show>
 
 <h2>Two of them are the same drawing</h2>
-
 <p>
   The first and the fourth match line for line: one is a chat application and the other is a backend
-  service on an event bus. The rest of this post uses that drawing, with a number at each place it
-  can fail.
+  service on an event bus. A backend team would expect to see every box in that drawing. A frontend
+  team often adds them one bug at a time.
 </p>
-
+<h2>The version we build first</h2>
+<p>
+  Picture an ordinary chat application: you have many chats open to you, and each has two people in
+  it or fifty. Most of us start with something small. A tab keeps its messages in memory, sends each
+  one to the server and waits for the reply. It works in a demo.
+</p>
 <figure class="diagram">
   <svg
     viewBox="0 0 400 572"
     role="img"
-    aria-label="The first diagram again, with numbers. 1 is between the two nodes, where there is no line, 2 is on the line between each node and the cluster-local database, 3 is on the line between the network and the ordered logs, and 4 is on each node. The numbers are on cluster 1 only."
+    aria-label="A chat application. Each of two browsers has two tabs with an in-memory cache, and nothing joins the tabs. Each tab uses the internet to reach accounts, messages and files. Only the messages service uses the remote database. In browser 1, number 1 is between the tabs, 2 is on the line between each tab and the internet, 3 is on the line between the internet and the messages service, and 4 is on each tab."
     fill="none"
     stroke="currentColor"
     font-size="15"
   >
-    <path d="M113 70L143 70" />
-    <path d="M257 70L287 70" />
     <path d="M57 112L57 149" />
     <path d="M343 112L343 149" />
     <path d="M45 183L45 263" />
@@ -438,40 +470,29 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
     <path d="M202 337L202 365" />
     <path d="M95 183L95 478" />
     <path d="M309 183L309 478" />
-    <path d="M113 519L143 519" />
-    <path d="M257 519L287 519" />
     <rect x="1" y="1" width="398" height="120" rx="4" />
-    <text stroke="none" fill="currentColor" x="10" y="20" font-size="15">Cluster 1</text>
+    <text stroke="none" fill="currentColor" x="10" y="20" font-size="15">Browser 1</text>
     <rect x="9" y="29" width="104" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="18" y="53" font-size="15">Node 1</text>
+    <text stroke="none" fill="currentColor" x="18" y="53" font-size="15">Tab 1</text>
     <text stroke="none" fill="currentColor" class="detail" x="18" y="72" font-size="12">
       in-memory
     </text>
     <text stroke="none" fill="currentColor" class="detail" x="18" y="88" font-size="12">cache</text>
     <rect x="287" y="29" width="104" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="296" y="53" font-size="15">Node 2</text>
+    <text stroke="none" fill="currentColor" x="296" y="53" font-size="15">Tab 2</text>
     <text stroke="none" fill="currentColor" class="detail" x="296" y="72" font-size="12">
       in-memory
     </text>
     <text stroke="none" fill="currentColor" class="detail" x="296" y="88" font-size="12">
       cache
     </text>
-    <rect x="143" y="29" width="114" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="152" y="49" font-size="15">Cluster-local</text>
-    <text stroke="none" fill="currentColor" x="152" y="66" font-size="15">database</text>
-    <text stroke="none" fill="currentColor" class="detail" x="152" y="84" font-size="12">
-      saved changes
-    </text>
-    <text stroke="none" fill="currentColor" class="detail" x="152" y="100" font-size="12">
-      outbox
-    </text>
 
     <rect x="1" y="149" width="398" height="34" rx="4" />
     <text stroke="none" fill="currentColor" x="200" y="171" font-size="15" text-anchor="middle">
-      Network
+      The internet
     </text>
     <rect x="1" y="263" width="88" height="74" rx="4" />
-    <text stroke="none" fill="currentColor" x="10" y="287" font-size="15">Identity</text>
+    <text stroke="none" fill="currentColor" x="10" y="287" font-size="15">Accounts</text>
     <text stroke="none" fill="currentColor" class="detail" x="10" y="303" font-size="12">
       sign-in,
     </text>
@@ -483,25 +504,24 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
     </text>
 
     <rect x="101" y="263" width="202" height="74" rx="4" />
-    <text stroke="none" fill="currentColor" x="110" y="287" font-size="15">Ordered logs</text>
+    <text stroke="none" fill="currentColor" x="110" y="287" font-size="15">Messages</text>
     <text stroke="none" fill="currentColor" class="detail" x="110" y="306" font-size="12">
-      one for each group
+      one stream for each chat
     </text>
     <rect x="101" y="365" width="202" height="52" rx="4" />
     <text stroke="none" fill="currentColor" x="110" y="387" font-size="15">Remote database</text>
     <text stroke="none" fill="currentColor" class="detail" x="110" y="405" font-size="12">
-      all changes
+      all messages
     </text>
     <rect x="315" y="263" width="84" height="74" rx="4" />
-    <text stroke="none" fill="currentColor" x="324" y="287" font-size="15">File store</text>
+    <text stroke="none" fill="currentColor" x="324" y="287" font-size="15">Files</text>
     <text stroke="none" fill="currentColor" class="detail" x="324" y="306" font-size="12">
-      large objects
+      media
     </text>
-
     <rect x="1" y="450" width="398" height="120" rx="4" />
-    <text stroke="none" fill="currentColor" x="10" y="469" font-size="15">Cluster 2</text>
+    <text stroke="none" fill="currentColor" x="10" y="469" font-size="15">Browser 2</text>
     <rect x="9" y="478" width="104" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="18" y="502" font-size="15">Node 1</text>
+    <text stroke="none" fill="currentColor" x="18" y="502" font-size="15">Tab 1</text>
     <text stroke="none" fill="currentColor" class="detail" x="18" y="521" font-size="12">
       in-memory
     </text>
@@ -509,38 +529,28 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
       cache
     </text>
     <rect x="287" y="478" width="104" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="296" y="502" font-size="15">Node 2</text>
+    <text stroke="none" fill="currentColor" x="296" y="502" font-size="15">Tab 2</text>
     <text stroke="none" fill="currentColor" class="detail" x="296" y="521" font-size="12">
       in-memory
     </text>
     <text stroke="none" fill="currentColor" class="detail" x="296" y="537" font-size="12">
       cache
     </text>
-    <rect x="143" y="478" width="114" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="152" y="498" font-size="15">Cluster-local</text>
-    <text stroke="none" fill="currentColor" x="152" y="515" font-size="15">database</text>
-    <text stroke="none" fill="currentColor" class="detail" x="152" y="533" font-size="12">
-      saved changes
-    </text>
-    <text stroke="none" fill="currentColor" class="detail" x="152" y="549" font-size="12">
-      outbox
-    </text>
-
     <g class="mark">
-      <circle cx="200" cy="15" r="10" />
-      <text stroke="none" fill="currentColor" x="200" y="19.5" font-size="13" text-anchor="middle">
+      <circle cx="200" cy="70" r="10" />
+      <text stroke="none" fill="currentColor" x="200" y="74.5" font-size="13" text-anchor="middle">
         1
       </text>
     </g>
     <g class="mark">
-      <circle cx="128" cy="70" r="10" />
-      <text stroke="none" fill="currentColor" x="128" y="74.5" font-size="13" text-anchor="middle">
+      <circle cx="57" cy="135" r="10" />
+      <text stroke="none" fill="currentColor" x="57" y="139.5" font-size="13" text-anchor="middle">
         2
       </text>
     </g>
     <g class="mark">
-      <circle cx="272" cy="70" r="10" />
-      <text stroke="none" fill="currentColor" x="272" y="74.5" font-size="13" text-anchor="middle">
+      <circle cx="343" cy="135" r="10" />
+      <text stroke="none" fill="currentColor" x="343" y="139.5" font-size="13" text-anchor="middle">
         2
       </text>
     </g>
@@ -563,68 +573,79 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
       </text>
     </g>
   </svg>
-  <figcaption>The design for review. The numbers mark the places where it can fail.</figcaption>
+  <figcaption>
+    The chat application as we usually build it first. The numbers mark the places where it fails.
+  </figcaption>
 </figure>
-
-<h2>Four places it can fail</h2>
-
+<h2>Four numbers, four tickets</h2>
 <p>
-  Anyone who has worked on distributed systems will find these quickly, because each is a well-known
-  problem with a name.
+  Each number is a well-known problem in distributed systems. We meet them as unrelated bugs, and
+  the ticket seldom mentions the design that would prevent them.
 </p>
-
-<ol>
-  <li>
-    <strong>Between the nodes, after a new change arrives.</strong> One node learns of a change and
-    the other still has the old data in its cache.
-  </li>
-  <li>
-    <strong>At the cluster-local database.</strong> Both nodes take the same item from the outbox: a
-    race condition.
-  </li>
-  <li>
-    <strong>On the network, in the reply from the log.</strong> Replies arrive late, in the wrong
-    order or never, and a missing reply says nothing about whether the request worked.
-  </li>
-  <li>
-    <strong>At a node.</strong> It stops after it takes an entry from the outbox and before it sends
-    the entry, or it runs an old version of the code.
-  </li>
-</ol>
-
-<h2>What the review would ask for</h2>
-
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Number</th>
+      <th scope="col">What the ticket says</th>
+      <th scope="col">What happened</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">1</th>
+      <td>I read it, and the other tab still says unread</td>
+      <td>Each tab has its own copy, and only one of them changed</td>
+    </tr>
+    <tr>
+      <th scope="row">2</th>
+      <td>A message is missing, and another one is there twice</td>
+      <td>The connection dropped, and the tab does not know which changes it already has</td>
+    </tr>
+    <tr>
+      <th scope="row">3</th>
+      <td>It said “failed”, I tried again, and they got it twice</td>
+      <td>The message arrived and the reply was lost</td>
+    </tr>
+    <tr>
+      <th scope="row">4</th>
+      <td>I closed the tab and my message was gone</td>
+      <td>The tab held the only copy</td>
+    </tr>
+  </tbody>
+</table>
+<h2>The version a review would ask for</h2>
 <p>
-  Backend culture expects these failures, so it has a standard answer for each number. The review
-  would ask for those answers before anybody wrote the code.
+  This is the first drawing again, with the labels a frontend team would use. Each number now marks
+  the part that answers it.
 </p>
-
-<h2>Now read it as a chat application</h2>
-
-<p>These are the labels a frontend team would use. Every box, line and number is where it was.</p>
-
 <figure class="diagram">
   <svg
-    viewBox="0 0 400 572"
+    viewBox="0 0 400 672"
     role="img"
-    aria-label="The same diagram with the labels of a chat application. The clusters are browsers, the nodes are tabs, the cluster-local database is IndexedDB, the network is the internet, and the services are accounts, messages and files. Only the messages service uses the remote database. The numbers are in the same places."
+    aria-label="The chat application after the review, drawn like diagram 1. The clusters are browsers, the nodes are tabs, the cluster-local database is IndexedDB, and the worker is a shared worker. In browser 1, number 1 is on the line between each tab and IndexedDB, 2 and 4 are on the two lines between IndexedDB and the shared worker, and 3 is on the line between the internet and the messages service."
     fill="none"
     stroke="currentColor"
     font-size="15"
   >
     <path d="M113 70L143 70" />
     <path d="M257 70L287 70" />
-    <path d="M57 112L57 149" />
-    <path d="M343 112L343 149" />
-    <path d="M45 183L45 263" />
-    <path d="M202 183L202 263" />
-    <path d="M357 183L357 263" />
-    <path d="M202 337L202 365" />
-    <path d="M95 183L95 478" />
-    <path d="M309 183L309 478" />
-    <path d="M113 519L143 519" />
-    <path d="M257 519L287 519" />
-    <rect x="1" y="1" width="398" height="120" rx="4" />
+    <path d="M57 112L57 219" />
+    <path d="M343 112L343 219" />
+    <path d="M175 112L175 140" />
+    <path d="M225 112L225 140" />
+    <path d="M200 182L200 219" />
+    <path d="M45 253L45 313" />
+    <path d="M208 253L208 313" />
+    <path d="M357 253L357 313" />
+    <path d="M208 387L208 415" />
+    <path d="M93 253L93 578" />
+    <path d="M309 253L309 578" />
+    <path d="M105 253L105 484L200 484L200 508" />
+    <path d="M175 550L175 578" />
+    <path d="M225 550L225 578" />
+    <path d="M113 619L143 619" />
+    <path d="M257 619L287 619" />
+    <rect x="1" y="1" width="398" height="190" rx="4" />
     <text stroke="none" fill="currentColor" x="10" y="20" font-size="15">Browser 1</text>
     <rect x="9" y="29" width="104" height="83" rx="4" />
     <text stroke="none" fill="currentColor" x="18" y="53" font-size="15">Tab 1</text>
@@ -646,405 +667,182 @@ summary: Four system diagrams. In three of them the nodes run in a browser. Can 
       messages
     </text>
     <text stroke="none" fill="currentColor" class="detail" x="152" y="88" font-size="12">
-      outbox
+      outbox, inbox
     </text>
-
-    <rect x="1" y="149" width="398" height="34" rx="4" />
-    <text stroke="none" fill="currentColor" x="200" y="171" font-size="15" text-anchor="middle">
+    <rect x="143" y="140" width="114" height="42" rx="4" />
+    <text stroke="none" fill="currentColor" x="152" y="158" font-size="15">Shared worker</text>
+    <text stroke="none" fill="currentColor" class="detail" x="152" y="174" font-size="12">
+      sends, receives
+    </text>
+    <rect x="1" y="219" width="398" height="34" rx="4" />
+    <text stroke="none" fill="currentColor" x="200" y="241" font-size="15" text-anchor="middle">
       The internet
     </text>
-    <rect x="1" y="263" width="88" height="74" rx="4" />
-    <text stroke="none" fill="currentColor" x="10" y="287" font-size="15">Accounts</text>
-    <text stroke="none" fill="currentColor" class="detail" x="10" y="303" font-size="12">
+    <rect x="1" y="313" width="84" height="74" rx="4" />
+    <text stroke="none" fill="currentColor" x="10" y="337" font-size="15">Accounts</text>
+    <text stroke="none" fill="currentColor" class="detail" x="10" y="353" font-size="12">
       sign-in,
     </text>
-    <text stroke="none" fill="currentColor" class="detail" x="10" y="317" font-size="12">
+    <text stroke="none" fill="currentColor" class="detail" x="10" y="367" font-size="12">
       permissions,
     </text>
-    <text stroke="none" fill="currentColor" class="detail" x="10" y="331" font-size="12">
+    <text stroke="none" fill="currentColor" class="detail" x="10" y="381" font-size="12">
       user settings
     </text>
-
-    <rect x="101" y="263" width="202" height="74" rx="4" />
-    <text stroke="none" fill="currentColor" x="110" y="287" font-size="15">Messages</text>
-    <text stroke="none" fill="currentColor" class="detail" x="110" y="306" font-size="12">
+    <rect x="113" y="313" width="190" height="74" rx="4" />
+    <text stroke="none" fill="currentColor" x="122" y="337" font-size="15">Messages</text>
+    <text stroke="none" fill="currentColor" class="detail" x="122" y="356" font-size="12">
       one stream for each chat
     </text>
-    <rect x="101" y="365" width="202" height="52" rx="4" />
-    <text stroke="none" fill="currentColor" x="110" y="387" font-size="15">Remote database</text>
-    <text stroke="none" fill="currentColor" class="detail" x="110" y="405" font-size="12">
+    <rect x="113" y="415" width="190" height="52" rx="4" />
+    <text stroke="none" fill="currentColor" x="122" y="437" font-size="15">Remote database</text>
+    <text stroke="none" fill="currentColor" class="detail" x="122" y="455" font-size="12">
       all messages
     </text>
-    <rect x="315" y="263" width="84" height="74" rx="4" />
-    <text stroke="none" fill="currentColor" x="324" y="287" font-size="15">Files</text>
-    <text stroke="none" fill="currentColor" class="detail" x="324" y="306" font-size="12">
+    <rect x="315" y="313" width="84" height="74" rx="4" />
+    <text stroke="none" fill="currentColor" x="324" y="337" font-size="15">Files</text>
+    <text stroke="none" fill="currentColor" class="detail" x="324" y="356" font-size="12">
       media
     </text>
-    <rect x="1" y="450" width="398" height="120" rx="4" />
-    <text stroke="none" fill="currentColor" x="10" y="469" font-size="15">Browser 2</text>
-    <rect x="9" y="478" width="104" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="18" y="502" font-size="15">Tab 1</text>
-    <text stroke="none" fill="currentColor" class="detail" x="18" y="521" font-size="12">
+    <rect x="1" y="500" width="398" height="170" rx="4" />
+    <text stroke="none" fill="currentColor" x="10" y="519" font-size="15">Browser 2</text>
+    <rect x="143" y="508" width="114" height="42" rx="4" />
+    <text stroke="none" fill="currentColor" x="152" y="526" font-size="15">Shared worker</text>
+    <text stroke="none" fill="currentColor" class="detail" x="152" y="542" font-size="12">
+      sends, receives
+    </text>
+    <rect x="9" y="578" width="104" height="83" rx="4" />
+    <text stroke="none" fill="currentColor" x="18" y="602" font-size="15">Tab 1</text>
+    <text stroke="none" fill="currentColor" class="detail" x="18" y="621" font-size="12">
       in-memory
     </text>
-    <text stroke="none" fill="currentColor" class="detail" x="18" y="537" font-size="12">
+    <text stroke="none" fill="currentColor" class="detail" x="18" y="637" font-size="12">
       cache
     </text>
-    <rect x="287" y="478" width="104" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="296" y="502" font-size="15">Tab 2</text>
-    <text stroke="none" fill="currentColor" class="detail" x="296" y="521" font-size="12">
+    <rect x="287" y="578" width="104" height="83" rx="4" />
+    <text stroke="none" fill="currentColor" x="296" y="602" font-size="15">Tab 2</text>
+    <text stroke="none" fill="currentColor" class="detail" x="296" y="621" font-size="12">
       in-memory
     </text>
-    <text stroke="none" fill="currentColor" class="detail" x="296" y="537" font-size="12">
+    <text stroke="none" fill="currentColor" class="detail" x="296" y="637" font-size="12">
       cache
     </text>
-    <rect x="143" y="478" width="114" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="152" y="502" font-size="15">IndexedDB</text>
-    <text stroke="none" fill="currentColor" class="detail" x="152" y="521" font-size="12">
+    <rect x="143" y="578" width="114" height="83" rx="4" />
+    <text stroke="none" fill="currentColor" x="152" y="602" font-size="15">IndexedDB</text>
+    <text stroke="none" fill="currentColor" class="detail" x="152" y="621" font-size="12">
       messages
     </text>
-    <text stroke="none" fill="currentColor" class="detail" x="152" y="537" font-size="12">
-      outbox
+    <text stroke="none" fill="currentColor" class="detail" x="152" y="637" font-size="12">
+      outbox, inbox
     </text>
-
-    <g class="mark">
-      <circle cx="200" cy="15" r="10" />
-      <text stroke="none" fill="currentColor" x="200" y="19.5" font-size="13" text-anchor="middle">
-        1
-      </text>
-    </g>
     <g class="mark">
       <circle cx="128" cy="70" r="10" />
       <text stroke="none" fill="currentColor" x="128" y="74.5" font-size="13" text-anchor="middle">
-        2
+        1
       </text>
     </g>
     <g class="mark">
       <circle cx="272" cy="70" r="10" />
       <text stroke="none" fill="currentColor" x="272" y="74.5" font-size="13" text-anchor="middle">
-        2
-      </text>
-    </g>
-    <g class="mark">
-      <circle cx="202" cy="223" r="10" />
-      <text stroke="none" fill="currentColor" x="202" y="227.5" font-size="13" text-anchor="middle">
-        3
-      </text>
-    </g>
-    <g class="mark">
-      <circle cx="92" cy="99" r="10" />
-      <text stroke="none" fill="currentColor" x="92" y="103.5" font-size="13" text-anchor="middle">
-        4
-      </text>
-    </g>
-    <g class="mark">
-      <circle cx="378" cy="99" r="10" />
-      <text stroke="none" fill="currentColor" x="378" y="103.5" font-size="13" text-anchor="middle">
-        4
-      </text>
-    </g>
-  </svg>
-  <figcaption>The same design, open in two browser tabs.</figcaption>
-</figure>
-
-<h2>The version we build first</h2>
-
-<p>
-  Most of us start with something smaller. A tab keeps its messages in memory, sends each one to the
-  server and waits for the reply.
-</p>
-
-<figure class="diagram">
-  <svg
-    viewBox="0 0 400 572"
-    role="img"
-    aria-label="The chat application without IndexedDB. Each browser has two tabs with an in-memory cache, and nothing joins them. Each tab uses the internet to reach accounts, messages and files. Only the messages service uses the remote database. Numbers 1, 3 and 4 are where they were, and number 2 is gone."
-    fill="none"
-    stroke="currentColor"
-    font-size="15"
-  >
-    <path d="M57 112L57 149" />
-    <path d="M343 112L343 149" />
-    <path d="M45 183L45 263" />
-    <path d="M202 183L202 263" />
-    <path d="M357 183L357 263" />
-    <path d="M202 337L202 365" />
-    <path d="M95 183L95 478" />
-    <path d="M309 183L309 478" />
-    <rect x="1" y="1" width="398" height="120" rx="4" />
-    <text stroke="none" fill="currentColor" x="10" y="20" font-size="15">Browser 1</text>
-    <rect x="9" y="29" width="104" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="18" y="53" font-size="15">Tab 1</text>
-    <text stroke="none" fill="currentColor" class="detail" x="18" y="72" font-size="12">
-      in-memory
-    </text>
-    <text stroke="none" fill="currentColor" class="detail" x="18" y="88" font-size="12">cache</text>
-    <rect x="287" y="29" width="104" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="296" y="53" font-size="15">Tab 2</text>
-    <text stroke="none" fill="currentColor" class="detail" x="296" y="72" font-size="12">
-      in-memory
-    </text>
-    <text stroke="none" fill="currentColor" class="detail" x="296" y="88" font-size="12">
-      cache
-    </text>
-
-    <rect x="1" y="149" width="398" height="34" rx="4" />
-    <text stroke="none" fill="currentColor" x="200" y="171" font-size="15" text-anchor="middle">
-      The internet
-    </text>
-    <rect x="1" y="263" width="88" height="74" rx="4" />
-    <text stroke="none" fill="currentColor" x="10" y="287" font-size="15">Accounts</text>
-    <text stroke="none" fill="currentColor" class="detail" x="10" y="303" font-size="12">
-      sign-in,
-    </text>
-    <text stroke="none" fill="currentColor" class="detail" x="10" y="317" font-size="12">
-      permissions,
-    </text>
-    <text stroke="none" fill="currentColor" class="detail" x="10" y="331" font-size="12">
-      user settings
-    </text>
-
-    <rect x="101" y="263" width="202" height="74" rx="4" />
-    <text stroke="none" fill="currentColor" x="110" y="287" font-size="15">Messages</text>
-    <text stroke="none" fill="currentColor" class="detail" x="110" y="306" font-size="12">
-      one stream for each chat
-    </text>
-    <rect x="101" y="365" width="202" height="52" rx="4" />
-    <text stroke="none" fill="currentColor" x="110" y="387" font-size="15">Remote database</text>
-    <text stroke="none" fill="currentColor" class="detail" x="110" y="405" font-size="12">
-      all messages
-    </text>
-    <rect x="315" y="263" width="84" height="74" rx="4" />
-    <text stroke="none" fill="currentColor" x="324" y="287" font-size="15">Files</text>
-    <text stroke="none" fill="currentColor" class="detail" x="324" y="306" font-size="12">
-      media
-    </text>
-    <rect x="1" y="450" width="398" height="120" rx="4" />
-    <text stroke="none" fill="currentColor" x="10" y="469" font-size="15">Browser 2</text>
-    <rect x="9" y="478" width="104" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="18" y="502" font-size="15">Tab 1</text>
-    <text stroke="none" fill="currentColor" class="detail" x="18" y="521" font-size="12">
-      in-memory
-    </text>
-    <text stroke="none" fill="currentColor" class="detail" x="18" y="537" font-size="12">
-      cache
-    </text>
-    <rect x="287" y="478" width="104" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="296" y="502" font-size="15">Tab 2</text>
-    <text stroke="none" fill="currentColor" class="detail" x="296" y="521" font-size="12">
-      in-memory
-    </text>
-    <text stroke="none" fill="currentColor" class="detail" x="296" y="537" font-size="12">
-      cache
-    </text>
-
-    <g class="mark">
-      <circle cx="200" cy="15" r="10" />
-      <text stroke="none" fill="currentColor" x="200" y="19.5" font-size="13" text-anchor="middle">
         1
       </text>
     </g>
     <g class="mark">
-      <circle cx="202" cy="223" r="10" />
-      <text stroke="none" fill="currentColor" x="202" y="227.5" font-size="13" text-anchor="middle">
+      <circle cx="175" cy="126" r="10" />
+      <text stroke="none" fill="currentColor" x="175" y="130.5" font-size="13" text-anchor="middle">
+        4
+      </text>
+    </g>
+    <g class="mark">
+      <circle cx="225" cy="126" r="10" />
+      <text stroke="none" fill="currentColor" x="225" y="130.5" font-size="13" text-anchor="middle">
+        2
+      </text>
+    </g>
+    <g class="mark">
+      <circle cx="208" cy="283" r="10" />
+      <text stroke="none" fill="currentColor" x="208" y="287.5" font-size="13" text-anchor="middle">
         3
       </text>
     </g>
-    <g class="mark">
-      <circle cx="92" cy="99" r="10" />
-      <text stroke="none" fill="currentColor" x="92" y="103.5" font-size="13" text-anchor="middle">
-        4
-      </text>
-    </g>
-    <g class="mark">
-      <circle cx="378" cy="99" r="10" />
-      <text stroke="none" fill="currentColor" x="378" y="103.5" font-size="13" text-anchor="middle">
-        4
-      </text>
-    </g>
   </svg>
-  <figcaption>The chat application as we usually build it first.</figcaption>
+  <figcaption>The same chat application after the review. The numbers mark the answers.</figcaption>
 </figure>
-
+<ol>
+  <li>
+    Both tabs read from one database, so there is one copy to keep right. A tab that saves a change
+    signals the other to read again.
+  </li>
+  <li>
+    The worker receives the messages of all your chats, and saves each one together with its
+    position in that chat’s log. It ignores a position it already has, and asks for the messages in
+    between when it sees a gap.
+  </li>
+  <li>
+    Each message gets an ID before it is sent. The log ignores an ID it has already accepted, so
+    sending again is safe.
+  </li>
+  <li>
+    The message is saved before it is sent. The worker sends it, and takes it out of the outbox when
+    the reply comes. The tab can close at any point.
+  </li>
+</ol>
+<h2>These parts already have names</h2>
 <p>
-  It works in a demo. Then somebody presses send on a train and closes the tab, and the message is
-  gone, because that tab held the only copy. The other tab never knew about it. After a reload, the
-  app has forgotten what it was sending, so the user types it again and may send it twice.
+  None of this was invented for the browser. Search for the backend name and you will find years of
+  advice about each part.
 </p>
-
-<p>
-  A message that must survive a closed tab has to be saved outside the tab before it is sent. That
-  is why IndexedDB is in the drawing, and a backend team would recognise both of its jobs. The saved
-  messages are a <strong>local replica</strong>: a copy of the remote data, kept close to the nodes
-  that read it. The unsent ones are a <strong>transactional outbox</strong>: the message and the
-  note to send it are saved in one transaction, so neither can exist without the other.
-</p>
-
-<p>
-  In a data centre, this box is the region’s own database. In a browser it brings the same new
-  problem, number 2: once two tabs share an outbox, they can both send the same message.
-</p>
-
-<h2>The same four numbers in the backlog</h2>
-
-<p>
-  The frontend meets every one of these failures. They arrive one at a time, as bugs, and the ticket
-  seldom mentions the design that would prevent them.
-</p>
-
 <table>
   <thead>
     <tr>
-      <th scope="col">Number</th>
-      <th scope="col">What the ticket says</th>
-      <th scope="col">What the review would ask for</th>
+      <th scope="col">In the browser</th>
+      <th scope="col">Backend name</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th scope="row">1</th>
-      <td>I read it, and the other tab still says unread</td>
-      <td>Tell every copy about a change</td>
+      <th scope="row">The messages in IndexedDB</th>
+      <td>Local replica</td>
     </tr>
     <tr>
-      <th scope="row">2</th>
-      <td>Two tabs sent my message, so it went twice</td>
-      <td>A lock on the outbox</td>
+      <th scope="row">The unsent messages, saved in the same transaction as the change</th>
+      <td>Transactional outbox</td>
     </tr>
     <tr>
-      <th scope="row">3</th>
-      <td>It said “failed”, I tried again, and they got it twice</td>
-      <td>An ID on each message, so that a retry is safe</td>
+      <th scope="row">The saved position in each chat</th>
+      <td>Inbox, or consumer offset</td>
     </tr>
     <tr>
-      <th scope="row">4</th>
-      <td>I closed the tab and my message was gone</td>
-      <td>Save to the outbox first, then send</td>
+      <th scope="row">The shared worker, when it sends</th>
+      <td>Message relay</td>
+    </tr>
+    <tr>
+      <th scope="row">The shared worker, when it receives</th>
+      <td>Consumer</td>
     </tr>
   </tbody>
 </table>
-
-<h2>The design after the review</h2>
-
+<h2>What the boxes do not solve</h2>
 <p>
-  Here is the first drawing with those answers in it. For number 1, a node that saves a change tells
-  the other node: that is the new line. For number 2, only the node that holds the lock takes
-  entries from the outbox. For number 3, each entry has an ID, so the log can ignore one it already
-  has. For number 4, the entry stays in the outbox until its reply comes, so the other node can take
-  the lock and finish the work.
+  The worker can stop after it sends a message and before it records the reply, so the ID is still
+  needed. Two workers can run for a while when a new version of the app replaces an old one. A
+  sequence number on each message lets the log keep one person’s messages in order when that
+  happens.
 </p>
-
-<figure class="diagram">
-  <svg
-    viewBox="0 0 400 592"
-    role="img"
-    aria-label="The first diagram again, repaired. The cluster-local database now also holds a lock, and a new line joins the two nodes in each cluster. Every other part is where it was."
-    fill="none"
-    stroke="currentColor"
-    font-size="15"
-  >
-    <path d="M113 70L143 70" />
-    <path d="M257 70L287 70" />
-    <path d="M57 112L57 149" />
-    <path d="M343 112L343 149" />
-    <path d="M45 183L45 263" />
-    <path d="M202 183L202 263" />
-    <path d="M357 183L357 263" />
-    <path d="M202 337L202 365" />
-    <path d="M95 183L95 478" />
-    <path d="M309 183L309 478" />
-    <path d="M113 519L143 519" />
-    <path d="M257 519L287 519" />
-    <path d="M91 29L91 18L309 18L309 29" />
-    <path d="M91 561L91 572L309 572L309 561" />
-    <rect x="1" y="1" width="398" height="120" rx="4" />
-    <text stroke="none" fill="currentColor" x="10" y="20" font-size="15">Cluster 1</text>
-    <rect x="9" y="29" width="104" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="18" y="53" font-size="15">Node 1</text>
-    <text stroke="none" fill="currentColor" class="detail" x="18" y="72" font-size="12">
-      in-memory
-    </text>
-    <text stroke="none" fill="currentColor" class="detail" x="18" y="88" font-size="12">cache</text>
-    <rect x="287" y="29" width="104" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="296" y="53" font-size="15">Node 2</text>
-    <text stroke="none" fill="currentColor" class="detail" x="296" y="72" font-size="12">
-      in-memory
-    </text>
-    <text stroke="none" fill="currentColor" class="detail" x="296" y="88" font-size="12">
-      cache
-    </text>
-    <rect x="143" y="29" width="114" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="152" y="49" font-size="15">Cluster-local</text>
-    <text stroke="none" fill="currentColor" x="152" y="66" font-size="15">database</text>
-    <text stroke="none" fill="currentColor" class="detail" x="152" y="84" font-size="12">
-      saved changes
-    </text>
-    <text stroke="none" fill="currentColor" class="detail" x="152" y="100" font-size="12">
-      outbox, lock
-    </text>
-
-    <rect x="1" y="149" width="398" height="34" rx="4" />
-    <text stroke="none" fill="currentColor" x="200" y="171" font-size="15" text-anchor="middle">
-      Network
-    </text>
-    <rect x="1" y="263" width="88" height="74" rx="4" />
-    <text stroke="none" fill="currentColor" x="10" y="287" font-size="15">Identity</text>
-    <text stroke="none" fill="currentColor" class="detail" x="10" y="303" font-size="12">
-      sign-in,
-    </text>
-    <text stroke="none" fill="currentColor" class="detail" x="10" y="317" font-size="12">
-      permissions,
-    </text>
-    <text stroke="none" fill="currentColor" class="detail" x="10" y="331" font-size="12">
-      user settings
-    </text>
-
-    <rect x="101" y="263" width="202" height="74" rx="4" />
-    <text stroke="none" fill="currentColor" x="110" y="287" font-size="15">Ordered logs</text>
-    <text stroke="none" fill="currentColor" class="detail" x="110" y="306" font-size="12">
-      one for each group
-    </text>
-    <rect x="101" y="365" width="202" height="52" rx="4" />
-    <text stroke="none" fill="currentColor" x="110" y="387" font-size="15">Remote database</text>
-    <text stroke="none" fill="currentColor" class="detail" x="110" y="405" font-size="12">
-      all changes
-    </text>
-    <rect x="315" y="263" width="84" height="74" rx="4" />
-    <text stroke="none" fill="currentColor" x="324" y="287" font-size="15">File store</text>
-    <text stroke="none" fill="currentColor" class="detail" x="324" y="306" font-size="12">
-      large objects
-    </text>
-
-    <rect x="1" y="450" width="398" height="140" rx="4" />
-    <text stroke="none" fill="currentColor" x="10" y="469" font-size="15">Cluster 2</text>
-    <rect x="9" y="478" width="104" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="18" y="502" font-size="15">Node 1</text>
-    <text stroke="none" fill="currentColor" class="detail" x="18" y="521" font-size="12">
-      in-memory
-    </text>
-    <text stroke="none" fill="currentColor" class="detail" x="18" y="537" font-size="12">
-      cache
-    </text>
-    <rect x="287" y="478" width="104" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="296" y="502" font-size="15">Node 2</text>
-    <text stroke="none" fill="currentColor" class="detail" x="296" y="521" font-size="12">
-      in-memory
-    </text>
-    <text stroke="none" fill="currentColor" class="detail" x="296" y="537" font-size="12">
-      cache
-    </text>
-    <rect x="143" y="478" width="114" height="83" rx="4" />
-    <text stroke="none" fill="currentColor" x="152" y="498" font-size="15">Cluster-local</text>
-    <text stroke="none" fill="currentColor" x="152" y="515" font-size="15">database</text>
-    <text stroke="none" fill="currentColor" class="detail" x="152" y="533" font-size="12">
-      saved changes
-    </text>
-    <text stroke="none" fill="currentColor" class="detail" x="152" y="549" font-size="12">
-      outbox, lock
-    </text>
-  </svg>
-  <figcaption>The repaired design. The lock and the line between the nodes are new.</figcaption>
-</figure>
+<p>
+  A shared worker also stops when the last tab closes. An unsent message then waits in the outbox
+  until the app is opened again, and a browser can delete that database when it runs short of space.
+  A region’s database makes a stronger promise.
+</p>
+<h2>Where is the Lamport clock?</h2>
+<p>
+  A Lamport clock puts events in an order that respects cause and effect when no single part of the
+  system decides that order. Here one part does: each chat has one log, and a message’s position in
+  the log is its place in the chat, however many people write to it. Two chats have separate logs
+  and no order between them, and nobody reading them needs one. The position also shows a gap, which
+  a Lamport clock cannot. If the browsers sent messages straight to each other, I would want the
+  clock.
+</p>
 
 <h2>We think this is only for hard applications</h2>
 
