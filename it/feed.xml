@@ -4,7 +4,7 @@
 <link href="https://alexjeffcott.github.io/it/"/>
 <link rel="self" href="https://alexjeffcott.github.io/it/feed.xml"/>
 <id>https://alexjeffcott.github.io/it/</id>
-<updated>2026-12-21T00:00:00Z</updated>
+<updated>2026-12-22T00:00:00Z</updated>
 <author><name>Alex Jeffcott</name></author>
-<entry xml:lang="it-IT"><title>Articolo segnaposto</title><link href="https://alexjeffcott.github.io/it/posts/segnaposto/"/><id>https://alexjeffcott.github.io/it/posts/segnaposto/</id><updated>2026-12-21T00:00:00Z</updated><summary>Un articolo segnaposto. Mostra che il sito si compila e si carica.</summary></entry>
+<entry xml:lang="en-GB"><title>Web applications are a distributed systems problem</title><link href="https://alexjeffcott.github.io/posts/web-apps-are-distributed-systems/"/><id>https://alexjeffcott.github.io/posts/web-apps-are-distributed-systems/</id><updated>2026-12-22T00:00:00Z</updated><summary>Two tabs, a service worker and five APIs are a distributed system. Many stubborn frontend bugs are old problems with known solutions.</summary></entry><entry xml:lang="it-IT"><title>Articolo segnaposto</title><link href="https://alexjeffcott.github.io/it/posts/segnaposto/"/><id>https://alexjeffcott.github.io/it/posts/segnaposto/</id><updated>2026-12-21T00:00:00Z</updated><summary>Un articolo segnaposto. Mostra che il sito si compila e si carica.</summary></entry>
 </feed>

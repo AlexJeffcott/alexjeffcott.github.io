@@ -377,8 +377,11 @@ td {
 }
 
 th {
-  border-block-end-color: var(--muted);
   font-weight: 700;
+}
+
+th:not([scope='row']) {
+  border-block-end-color: var(--muted);
 }
 
 :is(th, td):last-child {
@@ -451,4 +454,113 @@ copy-code > [role='status'] {
 
 .other-language h2 {
   margin-block-end: 0.5em;
+}
+
+token-race:not([hidden]) {
+  display: grid;
+  gap: 1rem;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--rule);
+}
+
+token-race > * {
+  margin: 0;
+}
+
+token-race .controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+token-race button {
+  padding: 0.4em 0.9em;
+  border: 1px solid var(--muted);
+  border-radius: 0.25rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+token-race button:hover {
+  border-color: var(--accent);
+}
+
+token-race button[aria-disabled='true'] {
+  color: var(--muted);
+  cursor: default;
+}
+
+token-race label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-block-size: 1.5rem;
+  font-size: 0.9375rem;
+}
+
+token-race input {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+token-race .clients {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+token-race iframe {
+  display: block;
+  inline-size: 100%;
+  border: 0;
+}
+
+token-race [role='status'] {
+  min-block-size: 3.2em;
+}
+
+token-race-frame {
+  display: block;
+}
+
+.token-client {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.375rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.token-client p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  margin: 0;
+}
+
+.token-client [data-state='out'] {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.token-client ol {
+  min-block-size: 6.4em;
+  margin: 0.5rem 0 0;
+  padding-inline-start: 1.5em;
+}
+
+.token-client li + li {
+  margin-block-start: 0;
+}
+
+.frame-page {
+  max-inline-size: none;
+  padding: 0;
 }
