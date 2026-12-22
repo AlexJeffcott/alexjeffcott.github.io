@@ -7,7 +7,7 @@ const noSamples = (src: string): string => {
   throw new Error(`unexpected sample ${src}`);
 };
 const html = (input: string, readSample: (src: string) => string = noSamples) =>
-  render(htmlToPreact(input, { source: 'sample', readSample, strings }));
+  render(htmlToPreact(input, { source: 'sample', readSample, strings, prefix: '/' }));
 
 test('headings', () => {
   expect(html('<h2>Two</h2><h3>Three</h3><h2>Two</h2>')).toBe(
@@ -64,8 +64,22 @@ test('a stray closing tag does not appear', () => {
   expect(html('<p>a</p></div>')).toBe('<p>a</p>');
 });
 
+test('a token race becomes a hidden demo that names the frame page of its language', () => {
+  const markup = render(
+    htmlToPreact('<token-race></token-race>', {
+      source: 'sample',
+      readSample: noSamples,
+      strings,
+      prefix: '/it/',
+    }),
+  );
+  expect(markup).toStartWith('<token-race hidden');
+  expect(markup).toContain('data-frame="/it/token-race/"');
+  expect(() => html('<token-race>text</token-race>')).toThrow('<token-race> must be empty');
+});
+
 describe('rejections', () => {
-  const options = { source: 'my-post', readSample: noSamples, strings };
+  const options = { source: 'my-post', readSample: noSamples, strings, prefix: '/' };
   test('script', () => {
     expect(() => htmlToPreact('<script>1</script>', options)).toThrow('my-post: ');
   });

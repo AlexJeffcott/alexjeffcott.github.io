@@ -1,8 +1,228 @@
 ---
-title: "Web applications are a distributed systems problem"
+title: 'Web applications are a distributed systems problem'
 published: 2026-12-21
-summary: Placeholder.
+summary: Two tabs, a service worker and five APIs are a distributed system. Many stubborn frontend bugs are old problems with known solutions.
 draft: true
 ---
 
-<p>Placeholder. Section: Programming.</p>
+<p>
+  Open the same web application in two tabs. Log out in the first. The second still has your data in
+  memory, a request in flight and a cheerful avatar in the corner. Nobody has told it that the
+  session is over.
+</p>
+
+<p>
+  Most teams would file that as an edge case. I think it is a glimpse of what a web application is:
+  several processes, each with its own idea of the truth, sharing storage and talking over a network
+  that drops messages.
+</p>
+
+<p>
+  Leslie Lamport
+  <a href="https://www.microsoft.com/en-us/research/publication/distribution/"
+    >described the condition in 1987</a
+  >:
+</p>
+
+<blockquote>
+  <p>
+    A distributed system is one in which the failure of a computer you didn’t even know existed can
+    render your own computer unusable.
+  </p>
+</blockquote>
+
+<p>
+  Anyone whose page has gone blank because a feature flag service was down has met that computer.
+</p>
+
+<h2>The same shape</h2>
+
+<p>Draw a backend cluster and a single-page application side by side and the boxes line up.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Role</th>
+      <th scope="col">In the cluster</th>
+      <th scope="col">In the browser</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Independent processes</th>
+      <td>Service instances</td>
+      <td>Tabs and iframes</td>
+    </tr>
+    <tr>
+      <th scope="row">Private memory</th>
+      <td>Application memory</td>
+      <td>Component state, query cache</td>
+    </tr>
+    <tr>
+      <th scope="row">Messages between them</th>
+      <td>Pub/sub</td>
+      <td><code>BroadcastChannel</code></td>
+    </tr>
+    <tr>
+      <th scope="row">Shared mutable state</th>
+      <td>Redis</td>
+      <td><code>localStorage</code>, cookies</td>
+    </tr>
+    <tr>
+      <th scope="row">Durable storage</th>
+      <td>Database</td>
+      <td>IndexedDB</td>
+    </tr>
+    <tr>
+      <th scope="row">Background work</th>
+      <td>Job workers</td>
+      <td>Service worker</td>
+    </tr>
+    <tr>
+      <th scope="row">Unreliable network</th>
+      <td>Yes</td>
+      <td>Yes, and it goes through tunnels</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  In some ways the browser is the harder environment. You don’t choose the hardware, the user can
+  kill any process at any moment, and a tab left open since Tuesday is still running Tuesday’s code.
+</p>
+
+<p>
+  Backend engineers expect this kind of trouble. Erlang was built around processes that crash, and
+  <a href="https://dataintensive.net/"><cite>Designing Data-Intensive Applications</cite></a> is on
+  every other desk. On the frontend we have <code>fetch()</code>, which makes calls to five
+  independent services look like five <code>await</code> statements. It is a lovely abstraction, and
+  it hides the part that breaks.
+</p>
+
+<p>Here are four of the breakages.</p>
+
+<h2>The stale tab</h2>
+
+<p>
+  Two tabs show notifications as off. You turn them on in the first, and the second goes on saying
+  “off” because it is rendering a copy it took when it loaded.
+</p>
+
+<p>
+  On a server we would call this a stale cache, and we would publish an event so that every instance
+  could drop its copy. The browser can do the same:
+</p>
+
+<code-sample src="preferences.ts"></code-sample>
+
+<p>
+  The usual frontend remedy is to refetch when the window regains focus. That helps, and it does
+  nothing for two windows sitting side by side.
+</p>
+
+<h2>The token race</h2>
+
+<p>
+  This one needs only a single tab. A page and an iframe from the same origin share a refresh token
+  that can be used once. The access token expires and both notice.
+</p>
+
+<ol>
+  <li>The page sends the refresh token.</li>
+  <li>The iframe sends the same refresh token.</li>
+  <li>The server answers the page with new tokens and invalidates the old one.</li>
+  <li>
+    The server answers the iframe with a 401, and the user is logged out for no reason they could
+    ever discover.
+  </li>
+</ol>
+
+<p>Two processes are contending for one resource, so they need a lock. Browsers have one:</p>
+
+<code-sample src="access-token.ts"></code-sample>
+
+<p>
+  The second read matters as much as the lock. Whoever waited must look at the stored tokens again
+  once inside, because by then somebody else has probably refreshed them. Without that check, the
+  lock merely makes both callers fail in an orderly queue.
+</p>
+
+<token-race></token-race>
+
+<h2>The late flag</h2>
+
+<p>
+  At startup the application asks for its feature flags and its dashboard in parallel. The dashboard
+  request goes out with the default, <code>proMode: false</code>, and the standard data comes back
+  and is cached as fresh. Then the flags arrive: this user is on the Pro plan. The layout changes
+  and the data stays as it was, so they get a Pro dashboard filled with standard data.
+</p>
+
+<p>
+  Every request succeeded. The bug lives in the order of the replies, which makes it hard to
+  reproduce on a fast connection at a desk. The dashboard depends on the flags, and the code never
+  says so. Either wait for them, or make the flag part of the cache key so that a new value causes a
+  new request.
+</p>
+
+<h2>The orphaned reply</h2>
+
+<p>
+  You answer Dave’s message. It appears at once, the “1 unanswered” badge vanishes, and you move on
+  to Settings. Two seconds later the server returns a 500. The component that would have handled the
+  error has been unmounted, so nothing tells you. Dave is still waiting.
+</p>
+
+<p>
+  The request outlived the thing that was responsible for it. Cancelling on unmount is tidy, but it
+  throws away what the user asked for. A backend would put the message in a durable queue. An outbox
+  in IndexedDB does that job: write the reply there first, send it from code that outlives the view,
+  and remove it when the server confirms. Give each message an ID that the server can recognise,
+  because a retry after a lost response will otherwise send it twice.
+</p>
+
+<h2>Why we keep patching</h2>
+
+<p>
+  React describes itself as “the library for web and native user interfaces”, and it is very good at
+  that. Its model is state in, interface out. The model assumes the state is already there and
+  already right, so the question of how it came to be right belongs to somebody else.
+</p>
+
+<p>
+  The tools around it inherited that framing. We have argued for a decade about how components
+  should share state, and much less about how tabs should. TanStack Query comes closest, since it
+  treats remote data as a cache that goes stale, yet its plugin for syncing that cache between tabs
+  is still labelled experimental.
+</p>
+
+<p>So each team meets the token race on its own, fixes it on its own, and calls it an auth bug.</p>
+
+<h2>Better questions</h2>
+
+<p>
+  The usual picture is a frontend that talks to a backend. I prefer to picture one distributed
+  application with some of its nodes running in browsers, because it changes the questions. “How do
+  I fetch this?” becomes “who else holds a copy, and how will they hear that it changed?” “Did the
+  request succeed?” becomes “what if the replies arrive in the other order?”
+</p>
+
+<p>Three habits follow.</p>
+
+<ul>
+  <li>Treat client state as a cache. Decide what invalidates it when you write it.</li>
+  <li>
+    Make dependencies between services explicit, in the code, where the next person can see them.
+  </li>
+  <li>
+    Validate responses where they enter. A malformed reply from one service should fail there,
+    before it becomes part of a request to another.
+  </li>
+</ul>
+
+<p>
+  Not every application needs all of this. A brochure with a contact form can ignore the lot, and
+  nobody needs CRDTs to save a checkbox. But if users log in, keep tabs open and change things,
+  these bugs are already in your backlog under other names. The solutions are decades old, and the
+  browser already ships the lock and the message channel.
+</p>

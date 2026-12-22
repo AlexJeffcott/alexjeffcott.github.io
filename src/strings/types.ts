@@ -1,3 +1,5 @@
+import type { Step } from '../client/token-race/renew.ts';
+
 export type Strings = {
   languageName: string;
   siteName: string;
@@ -20,5 +22,19 @@ export type Strings = {
   codeSample: (file: string) => string;
   codeCopied: string;
   copyFailed: string;
+  tokenRace: {
+    label: string;
+    intro: string;
+    expire: string;
+    useLock: string;
+    page: string;
+    frame: string;
+    signedIn: string;
+    signedOut: string;
+    steps: Record<Step, string>;
+    pageOut: string;
+    frameOut: string;
+    bothIn: string;
+  };
   inLanguage: (language: string) => string;
 };

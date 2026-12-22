@@ -378,7 +378,7 @@ export class Visitor {
       const scope = main?.querySelector('article') ?? main;
       if (!scope) throw new Error('No main content');
       const copy = scope.cloneNode(true) as Element;
-      for (const element of copy.querySelectorAll('h1, button')) element.remove();
+      for (const element of copy.querySelectorAll('h1, button, token-race')) element.remove();
       return (copy.textContent ?? '').replace(/\s+/g, ' ').trim();
     });
   }

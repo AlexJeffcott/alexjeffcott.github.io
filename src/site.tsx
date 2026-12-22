@@ -1,4 +1,5 @@
 import { render } from 'preact-render-to-string';
+import { tokenRaceFramePath } from './html.ts';
 import { absolute, renderFeed } from './feed.ts';
 import { FAVICON, MANIFEST_PATH, renderManifest, TOUCH_ICON } from './manifest.ts';
 import { planSite } from './plan.ts';
@@ -19,6 +20,7 @@ import type {
 import { HomePage } from './views/HomePage.tsx';
 import { NotFoundPage } from './views/NotFoundPage.tsx';
 import { PostPage } from './views/PostPage.tsx';
+import { TokenRaceFramePage } from './views/TokenRace.tsx';
 import { TextPage } from './views/TextPage.tsx';
 
 export const BASE_URL = 'https://alexjeffcott.github.io/';
@@ -207,6 +209,21 @@ export function buildSite(content: Content): Site {
             })}
             heading={page.about.page.title}
             body={page.about.page.body}
+          />,
+        ),
+      ),
+    );
+
+    files.set(
+      fileFor(tokenRaceFramePath(language.prefix)),
+      document(
+        render(
+          <TokenRaceFramePage
+            lang={language.locale}
+            dir={language.dir}
+            stylesheetHref="/style.css"
+            scriptHref="/elements.js"
+            strings={strings.tokenRace}
           />,
         ),
       ),

@@ -22,5 +22,27 @@ export const strings: Strings = {
   codeSample: (file) => `Esempio di codice: ${file}`,
   codeCopied: 'Copiato',
   copyFailed: 'Copia non riuscita',
+  tokenRace: {
+    label: 'Demo della corsa al token',
+    intro:
+      'La pagina e l’iframe qui sotto condividono un refresh token. Il server è simulato in questa pagina e accetta ogni refresh token una sola volta.',
+    expire: 'Fai scadere l’access token',
+    useLock: 'Usa un lock',
+    page: 'Pagina',
+    frame: 'Iframe',
+    signedIn: 'Connesso',
+    signedOut: 'Disconnesso',
+    steps: {
+      asks: 'Chiede il lock',
+      holds: 'Ottiene il lock',
+      sends: 'Invia il refresh token',
+      granted: '200: riceve nuovi token',
+      refused: '401: token già usato',
+      fresh: 'Trova token nuovi, non invia niente',
+    },
+    pageOut: 'La pagina è stata disconnessa. L’iframe ha usato il token per primo.',
+    frameOut: 'L’iframe è stato disconnesso. La pagina ha usato il token per prima.',
+    bothIn: 'Entrambi sono ancora connessi. Al server è arrivata una sola richiesta.',
+  },
   inLanguage: (language) => `in ${language.toLocaleLowerCase('it-IT')}`,
 };

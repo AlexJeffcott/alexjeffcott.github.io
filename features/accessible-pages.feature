@@ -12,10 +12,12 @@ Feature: Accessible pages
       | language | scheme | page                 |
       | English  | light  | home page            |
       | English  | light  | post "First post"    |
+      | English  | light  | post "Second post"   |
       | English  | light  | about page           |
       | English  | light  | page-not-found page  |
       | English  | dark   | home page            |
       | English  | dark   | post "First post"    |
+      | English  | dark   | post "Second post"   |
       | English  | dark   | about page           |
       | English  | dark   | page-not-found page  |
       | Italian  | light  | home page            |
@@ -44,6 +46,7 @@ Feature: Accessible pages
       | language | page                 |
       | English  | home page            |
       | English  | post "First post"    |
+      | English  | post "Second post"   |
       | English  | about page           |
       | English  | page-not-found page  |
       | Italian  | home page            |

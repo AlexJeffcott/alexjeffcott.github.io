@@ -22,5 +22,27 @@ export const strings: Strings = {
   codeSample: (file) => `Code sample: ${file}`,
   codeCopied: 'Copied',
   copyFailed: 'Copy failed',
+  tokenRace: {
+    label: 'Token race demo',
+    intro:
+      'The page and the iframe below share one refresh token. The server is simulated in this page and accepts each refresh token once.',
+    expire: 'Expire the access token',
+    useLock: 'Use a lock',
+    page: 'Page',
+    frame: 'Iframe',
+    signedIn: 'Signed in',
+    signedOut: 'Signed out',
+    steps: {
+      asks: 'Asks for the lock',
+      holds: 'Gets the lock',
+      sends: 'Sends the refresh token',
+      granted: '200: gets new tokens',
+      refused: '401: token already used',
+      fresh: 'Finds fresh tokens, sends nothing',
+    },
+    pageOut: 'The page was signed out. The iframe used the token first.',
+    frameOut: 'The iframe was signed out. The page used the token first.',
+    bothIn: 'Both are still signed in. Only one refresh reached the server.',
+  },
   inLanguage: (language) => `in ${language}`,
 };

@@ -1,6 +1,7 @@
 import { Fragment, h, type ComponentChild, type VNode } from 'preact';
 import { parseFragment, type DefaultTreeAdapterMap } from 'parse5';
 import type { Strings } from './strings/types.ts';
+import { TokenRace } from './views/TokenRace.tsx';
 
 type Node = DefaultTreeAdapterMap['childNode'];
 type Element = DefaultTreeAdapterMap['element'];
@@ -9,7 +10,10 @@ export type HtmlOptions = {
   source: string;
   readSample: (src: string) => string;
   strings: Strings;
+  prefix: string;
 };
+
+export const tokenRaceFramePath = (prefix: string): string => `${prefix}token-race/`;
 
 const URL_ATTRIBUTES = new Set(['href', 'src', 'action', 'formaction', 'data', 'xlink:href']);
 const LEFT_TO_RIGHT = new Set(['code', 'kbd', 'samp', 'pre']);
@@ -85,15 +89,24 @@ function checkStructure(nodes: Node[], source: string): void {
   }
 }
 
+function checkEmpty(element: Element, name: string): void {
+  for (const child of element.childNodes) {
+    if (child.nodeName !== '#text' || (child as { value: string }).value.trim() !== '') {
+      throw new Error(`${name} must be empty`);
+    }
+  }
+}
+
+function tokenRace(element: Element, { source, strings, prefix }: HtmlOptions): ComponentChild {
+  checkEmpty(element, `${source}: <token-race>`);
+  return h(TokenRace, { strings: strings.tokenRace, frameHref: tokenRaceFramePath(prefix) });
+}
+
 function codeSample(element: Element, options: HtmlOptions): VNode {
   const { source, readSample, strings } = options;
   const src = element.attrs.find((attribute) => attribute.name === 'src')?.value ?? '';
   if (src === '') throw new Error(`${source}: <code-sample> needs a src`);
-  for (const child of element.childNodes) {
-    if (child.nodeName !== '#text' || (child as { value: string }).value.trim() !== '') {
-      throw new Error(`${source}: <code-sample src="${src}"> must be empty`);
-    }
-  }
+  checkEmpty(element, `${source}: <code-sample src="${src}">`);
   const raw = readSample(src);
   const text = raw.endsWith('\n') ? raw.slice(0, -1) : raw;
   const dot = src.lastIndexOf('.');
@@ -130,6 +143,7 @@ function convert(node: Node, options: HtmlOptions): ComponentChild {
     throw new Error(`${options.source}: <style> is not allowed; put CSS in public/style.css`);
   }
   if (name === 'code-sample') return codeSample(element, options);
+  if (name === 'token-race') return tokenRace(element, options);
   const props = attributesOf(element, options.source);
   if (LEFT_TO_RIGHT.has(name) && props.dir === undefined) props.dir = 'ltr';
   return h(name, props, ...childrenOf(element).map((child) => convert(child, options)));

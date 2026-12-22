@@ -72,7 +72,12 @@ export function parsePost(
     published: day(data, name),
     summary: text(data, 'summary', name),
     draft: data.draft === true,
-    body: htmlToPreact(body, { source: name, readSample, strings: language.strings }),
+    body: htmlToPreact(body, {
+      source: name,
+      readSample,
+      strings: language.strings,
+      prefix: language.prefix,
+    }),
   };
 }
 
@@ -86,7 +91,12 @@ export function parsePage(
   return {
     locale: language.locale,
     title: text(data, 'title', name),
-    body: htmlToPreact(body, { source: name, readSample, strings: language.strings }),
+    body: htmlToPreact(body, {
+      source: name,
+      readSample,
+      strings: language.strings,
+      prefix: language.prefix,
+    }),
   };
 }
 
