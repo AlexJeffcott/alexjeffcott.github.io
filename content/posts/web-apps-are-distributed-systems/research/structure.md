@@ -21,7 +21,7 @@ Chosen by AJT on 2026-12-22. The reader is any programmer. The post starts from 
 - Section 5: Supabase's hang came from its own use of the lock. Auth0 still uses a lock.
 - Section 6: say "are expected to know" or "are taught". Do not say that backend developers do know. React teaches race conditions.
 
-## Before drafting
+## Ready for the draft
 
-- Add primary sources for request IDs (idempotency keys) and version checks.
-- Add a third mode to the token race demo, in which the server accepts the repeat (AJT, 2026-12-22).
+- Sources for request IDs and version checks: `known-fixes.md`.
+- The token race demo has three choices: no protection, a lock in the browser, and a server that accepts a repeat.

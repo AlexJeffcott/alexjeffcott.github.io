@@ -11,6 +11,7 @@ Reference notes. Never published on the site. Collected 2026-12-22.
 | [platform.md](platform.md)               | What do browsers and libraries give?                                            |
 | [inside-the-page.md](inside-the-page.md) | What runs in one page, or answers to it?                                        |
 | [culture.md](culture.md)                 | Are backend developers expected to know this, and frontend developers not told? |
+| [known-fixes.md](known-fixes.md)         | What do the standards say about repeats and old copies?                         |
 | [writing.md](writing.md)                 | How do good explanatory posts order their material?                             |
 | [structure.md](structure.md)             | What is the claim, and in what order does the post argue it?                    |
 
