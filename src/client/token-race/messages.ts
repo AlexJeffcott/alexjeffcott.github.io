@@ -1,4 +1,4 @@
-import type { Tokens } from './renew.ts';
+import type { Answer, Tokens } from './renew.ts';
 
 export type ClientName = 'page' | 'frame';
 
@@ -6,7 +6,7 @@ export type Message =
   | { type: 'ready'; client: ClientName }
   | { type: 'expired'; lock: boolean }
   | { type: 'refresh'; client: ClientName; token: string }
-  | { type: 'answer'; client: ClientName; token: string | null }
+  | { type: 'answer'; client: ClientName; answer: Answer }
   | { type: 'done'; client: ClientName; signedIn: boolean };
 
 const STORAGE_KEY = 'token-race';

@@ -1,5 +1,5 @@
 import type { HTMLAttributes } from 'preact';
-import type { Step } from '../client/token-race/renew.ts';
+import type { Protection, Step } from '../client/token-race/renew.ts';
 import type { Strings } from '../strings/types.ts';
 import type { Direction } from '../types.ts';
 
@@ -14,7 +14,8 @@ declare module 'preact' {
 
 type RaceStrings = Strings['tokenRace'];
 
-const STEPS: Step[] = ['asks', 'holds', 'sends', 'granted', 'refused', 'fresh'];
+const STEPS: Step[] = ['asks', 'holds', 'sends', 'granted', 'repeated', 'refused', 'fresh'];
+const PROTECTIONS: Protection[] = ['none', 'lock', 'server'];
 
 function Client({ name, strings }: { name: string; strings: RaceStrings }) {
   return (
@@ -48,14 +49,26 @@ export function TokenRace({ strings, frameHref }: { strings: RaceStrings; frameH
       data-page-out={strings.pageOut}
       data-frame-out={strings.frameOut}
       data-both-in={strings.bothIn}
+      data-both-repeated={strings.bothRepeated}
     >
       <p>{strings.intro}</p>
       <div class="controls">
+        <fieldset>
+          <legend>{strings.protection}</legend>
+          {PROTECTIONS.map((protection) => (
+            <label key={protection}>
+              <input
+                type="radio"
+                name="token-race-protection"
+                value={protection}
+                autocomplete="off"
+                checked={protection === 'none'}
+              />
+              {strings.protections[protection]}
+            </label>
+          ))}
+        </fieldset>
         <button type="button">{strings.expire}</button>
-        <label>
-          <input type="checkbox" autocomplete="off" />
-          {strings.useLock}
-        </label>
       </div>
       <div class="clients">
         <div class="token-client" data-client="page">

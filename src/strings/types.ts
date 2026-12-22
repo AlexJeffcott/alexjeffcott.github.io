@@ -1,4 +1,4 @@
-import type { Step } from '../client/token-race/renew.ts';
+import type { Protection, Step } from '../client/token-race/renew.ts';
 
 export type Strings = {
   languageName: string;
@@ -26,7 +26,8 @@ export type Strings = {
     label: string;
     intro: string;
     expire: string;
-    useLock: string;
+    protection: string;
+    protections: Record<Protection, string>;
     page: string;
     frame: string;
     signedIn: string;
@@ -35,6 +36,7 @@ export type Strings = {
     pageOut: string;
     frameOut: string;
     bothIn: string;
+    bothRepeated: string;
   };
   inLanguage: (language: string) => string;
 };

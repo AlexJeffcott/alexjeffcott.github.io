@@ -1,7 +1,7 @@
 import { effect, signal } from '@preact/signals-core';
 import { startClient } from './client.ts';
 import { channelName, writeTokens, type ClientName, type Message } from './messages.ts';
-import { TokenServer } from './renew.ts';
+import { TokenServer, type Protection } from './renew.ts';
 
 const SHORTEST_TRIP_MS = 500;
 const LONGEST_TRIP_MS = 1200;
@@ -21,14 +21,15 @@ export class TokenRace extends HTMLElement {
     const panel = this.querySelector<HTMLElement>('[data-client="page"]');
     const frame = this.querySelector('iframe');
     const button = this.querySelector('button');
-    const lock = this.querySelector<HTMLInputElement>('input[type="checkbox"]');
+    const choices = this.querySelector('fieldset');
     const status = this.querySelector('[role="status"]');
-    if (!panel || !frame || !button || !lock || !status) return;
+    if (!panel || !frame || !button || !choices || !status) return;
 
     const id = crypto.randomUUID();
     const server = new TokenServer(() => crypto.randomUUID(), travel);
     const channel = new BroadcastChannel(channelName(id));
     const running = signal(false);
+    const protection = signal<Protection>('none');
     const results = signal<Results>({});
     const post = (message: Message) => {
       channel.postMessage(message);
@@ -38,8 +39,8 @@ export class TokenRace extends HTMLElement {
       if (data.type === 'ready' && data.client === 'frame') this.hidden = false;
       if (data.type === 'refresh') {
         const { client } = data;
-        void server.refresh(data.token).then((token) => {
-          post({ type: 'answer', client, token });
+        void server.refresh(data.token, protection.value === 'server').then((answer) => {
+          post({ type: 'answer', client, answer });
         });
       }
       if (data.type === 'done') {
@@ -52,15 +53,16 @@ export class TokenRace extends HTMLElement {
       if (running.value) return;
       running.value = true;
       results.value = {};
+      protection.value = this.#chosen(choices);
       writeTokens({ refresh: server.issue(), expired: true });
-      post({ type: 'expired', lock: lock.checked });
+      post({ type: 'expired', lock: protection.value === 'lock' });
     };
     button.addEventListener('click', expire);
 
     const stopClient = startClient(panel, 'page', id);
     const dispose = effect(() => {
       button.setAttribute('aria-disabled', String(running.value));
-      status.textContent = this.#outcome(results.value);
+      status.textContent = this.#outcome(results.value, protection.value);
     });
 
     frame.src = `${this.dataset.frame ?? ''}#${id}`;
@@ -79,11 +81,16 @@ export class TokenRace extends HTMLElement {
     this.#stop = null;
   }
 
-  #outcome({ page, frame }: Results): string {
+  #chosen(choices: HTMLFieldSetElement): Protection {
+    const value = choices.querySelector<HTMLInputElement>('input:checked')?.value;
+    return value === 'lock' || value === 'server' ? value : 'none';
+  }
+
+  #outcome({ page, frame }: Results, protection: Protection): string {
     if (page === undefined || frame === undefined) return '';
     if (!page) return this.dataset.pageOut ?? '';
     if (!frame) return this.dataset.frameOut ?? '';
-    return this.dataset.bothIn ?? '';
+    return (protection === 'server' ? this.dataset.bothRepeated : this.dataset.bothIn) ?? '';
   }
 }
 

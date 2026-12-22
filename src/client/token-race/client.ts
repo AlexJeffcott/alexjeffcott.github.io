@@ -1,6 +1,6 @@
 import { batch, effect, signal } from '@preact/signals-core';
 import { channelName, readTokens, writeTokens, type ClientName, type Message } from './messages.ts';
-import { renew, renewWithLock, type Step } from './renew.ts';
+import { renew, renewWithLock, type Answer, type Step } from './renew.ts';
 
 export function startClient(root: HTMLElement, client: ClientName, id: string): () => void {
   const channel = new BroadcastChannel(channelName(id));
@@ -9,13 +9,13 @@ export function startClient(root: HTMLElement, client: ClientName, id: string): 
   };
   const steps = signal<readonly Step[]>([]);
   const signedIn = signal(true);
-  let settle: ((token: string | null) => void) | null = null;
+  let settle: ((answer: Answer) => void) | null = null;
 
   const renewal = {
     read: readTokens,
     write: writeTokens,
     send: (token: string) =>
-      new Promise<string | null>((resolve) => {
+      new Promise<Answer>((resolve) => {
         settle = resolve;
         post({ type: 'refresh', client, token });
       }),
@@ -37,7 +37,7 @@ export function startClient(root: HTMLElement, client: ClientName, id: string): 
 
   channel.addEventListener('message', ({ data }: MessageEvent<Message>) => {
     if (data.type === 'expired') void run(data.lock);
-    if (data.type === 'answer' && data.client === client) settle?.(data.token);
+    if (data.type === 'answer' && data.client === client) settle?.(data.answer);
   });
 
   const dispose = effect(() => {

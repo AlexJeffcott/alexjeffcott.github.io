@@ -25,9 +25,14 @@ export const strings: Strings = {
   tokenRace: {
     label: 'Demo della corsa al token',
     intro:
-      'La pagina e l’iframe qui sotto condividono un refresh token. Il server è simulato in questa pagina e accetta ogni refresh token una sola volta.',
+      'La pagina e l’iframe qui sotto condividono un refresh token. Il server è simulato in questa pagina e accetta ogni refresh token una sola volta, a meno che tu non scelga diversamente.',
     expire: 'Fai scadere l’access token',
-    useLock: 'Usa un lock',
+    protection: 'Protezione',
+    protections: {
+      none: 'Nessuna',
+      lock: 'Un lock nel browser',
+      server: 'Il server accetta una ripetizione',
+    },
     page: 'Pagina',
     frame: 'Iframe',
     signedIn: 'Connesso',
@@ -37,12 +42,15 @@ export const strings: Strings = {
       holds: 'Ottiene il lock',
       sends: 'Invia il refresh token',
       granted: '200: riceve nuovi token',
+      repeated: '200: riceve gli stessi nuovi token',
       refused: '401: token già usato',
       fresh: 'Trova token nuovi, non invia niente',
     },
     pageOut: 'La pagina è stata disconnessa. L’iframe ha usato il token per primo.',
     frameOut: 'L’iframe è stato disconnesso. La pagina ha usato il token per prima.',
     bothIn: 'Entrambi sono ancora connessi. Al server è arrivata una sola richiesta.',
+    bothRepeated:
+      'Entrambi sono ancora connessi. Il server ha ricevuto due volte lo stesso token e ha dato la stessa risposta.',
   },
   inLanguage: (language) => `in ${language.toLocaleLowerCase('it-IT')}`,
 };

@@ -14,7 +14,11 @@ const shownStates = (visitor: Visitor) =>
 const outcome = (visitor: Visitor) => race(visitor).getByRole('status');
 
 async function turnLockOn(visitor: Visitor): Promise<void> {
-  await race(visitor).getByRole('checkbox', { name: 'Use a lock' }).check();
+  await race(visitor).getByRole('radio', { name: 'A lock in the browser' }).check();
+}
+
+async function letServerAcceptRepeat(visitor: Visitor): Promise<void> {
+  await race(visitor).getByRole('radio', { name: 'The server accepts a repeat' }).check();
 }
 
 Given('they turn the lock on', async ({ visitor }) => {
@@ -23,6 +27,29 @@ Given('they turn the lock on', async ({ visitor }) => {
 
 When('they turn the lock on', async ({ visitor }) => {
   await turnLockOn(visitor);
+});
+
+Given('they let the server accept a repeat', async ({ visitor }) => {
+  await letServerAcceptRepeat(visitor);
+});
+
+When('they let the server accept a repeat', async ({ visitor }) => {
+  await letServerAcceptRepeat(visitor);
+});
+
+Then('the lock is off', async ({ visitor }) => {
+  await expect(
+    race(visitor).getByRole('radio', { name: 'A lock in the browser' }),
+  ).not.toBeChecked();
+});
+
+Then('one of them got the same new tokens as the other', async ({ visitor }) => {
+  const repeats = [
+    race(visitor).locator('[data-client="page"] [data-step="repeated"]:visible'),
+    race(visitor).frameLocator('iframe').locator('[data-step="repeated"]:visible'),
+  ];
+  const counts = await Promise.all(repeats.map((repeat) => repeat.count()));
+  expect(counts.toSorted()).toEqual([0, 1]);
 });
 
 When('they expire the access token', async ({ visitor }) => {
