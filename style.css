@@ -494,6 +494,22 @@ token-race button[aria-disabled='true'] {
   cursor: default;
 }
 
+token-race fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+token-race legend {
+  padding: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
 token-race label {
   display: inline-flex;
   align-items: center;
