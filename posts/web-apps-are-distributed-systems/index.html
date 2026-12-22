@@ -1,19 +1,19 @@
 <!DOCTYPE html><html lang="en-GB" dir="ltr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Web applications are a distributed systems problem | Alex Jeffcott</title><meta name="author" content="Alex Jeffcott"/><meta name="description" content="Two tabs, a service worker and five APIs are a distributed system. Many stubborn frontend bugs are old problems with known solutions."/><meta property="og:title" content="Web applications are a distributed systems problem"/><meta property="og:site_name" content="Alex Jeffcott"/><meta property="article:published_time" content="2026-12-22"/><link rel="stylesheet" href="/style.css"/><script type="module" src="/elements.js"></script><link rel="manifest" href="/manifest.webmanifest"/><meta name="theme-color" content="#fbfaf8" media="(prefers-color-scheme: light)"/><meta name="theme-color" content="#161514" media="(prefers-color-scheme: dark)"/><link rel="icon" href="/icons/icon-192.png" sizes="192x192" type="image/png"/><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"/><link rel="alternate" type="application/atom+xml" href="/feed.xml" title="Alex Jeffcott: all posts"/></head><body><a class="skip-link" href="#content">Skip to content</a><header><nav aria-label="Site"><ul role="list"><li><a href="/">Home</a></li><li><a href="/about/">About</a></li></ul></nav><nav aria-label="Languages" class="languages"><ul role="list"><li><a href="/it/" hreflang="it-IT" lang="it-IT" dir="ltr">Italiano</a></li></ul></nav></header><main id="content" tabindex="-1"><article class="body"><h1>Web applications are a distributed systems problem</h1><p class="meta">Published on <time datetime="2026-12-22">22 December 2026</time></p>
 <p>
-  Open the same web application in two tabs. Log out in the first. The second still has your data in
-  memory, a request in flight and a cheerful avatar in the corner. Nobody has told it that the
-  session is over.
+  Open a web application in two tabs and log out in the first. The second still shows your name and
+  your data, and it will go on showing them until it asks the server for something and is refused.
 </p>
 
 <p>
-  Most teams would file that as an edge case. I think it is a glimpse of what a web application is:
-  several processes, each with its own idea of the truth, sharing storage and talking over a network
-  that drops messages.
+  The two tabs are separate processes. Each took its own copy of the data when it loaded, and
+  neither hears about a change in the other unless somebody writes the code to tell it. Add a
+  service worker and a few APIs, and you have a distributed system: several processes that keep
+  copies of the same data and send messages over a network that sometimes loses them.
 </p>
 
 <p>
   Leslie Lamport
-  <a href="https://www.microsoft.com/en-us/research/publication/distribution/">described the condition in 1987</a>:
+  <a href="https://www.microsoft.com/en-us/research/publication/distribution/">described such systems in 1987</a>:
 </p>
 
 <blockquote>
@@ -24,7 +24,8 @@
 </blockquote>
 
 <p>
-  Anyone whose page has gone blank because a feature flag service was down has met that computer.
+  If a feature flag service has ever gone down and left your users with a blank page, you have
+  worked on one.
 </p>
 
 <h2>The same shape</h2>
