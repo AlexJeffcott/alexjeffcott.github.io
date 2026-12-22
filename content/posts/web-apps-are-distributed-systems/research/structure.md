@@ -1,6 +1,6 @@
 # Structure of the new post
 
-**Under revision, 2026-12-22.** The post opens with four abstract diagrams and asks which one is the backend. The first (chat application) and the fourth (backend service on an event bus) are the same drawing. The post then shows two forms of the chat application: the version we build first, with four numbered failures, and the reviewed version, the same drawing as diagram 1, with four numbered answers (local database, inbox, entry ID, outbox and worker). There is no lock, no line between the nodes and no Lamport clock. The event bus stays generic: no employer's systems are named. The proposed outline is the section list in `../en-GB.html`. The table below is the earlier outline.
+**Under revision, 2026-12-22.** The post opens with three abstract diagrams, each shown with the problem it solves: a chat application, a travel booking site and a collaborative editor. The post then shows two forms of the chat application: the version we build first, with four numbered failures, and the reviewed version, the same drawing as diagram 1, with four numbered answers (local database, inbox, entry ID, outbox and worker). There is no lock, no line between the nodes and no Lamport clock. The proposed outline is the section list in `../en-GB.html`. The table below is the earlier outline.
 
 Chosen by AJT on 2026-12-22. The reader is any programmer. The post starts from the claim and the reader, not from the older post or the talk.
 
